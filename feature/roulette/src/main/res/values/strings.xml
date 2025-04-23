@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="roulette">Roulette</string>
+    <string name="no_roulette_here">No Roulette here</string>
+    <string name="add_your_new_roulette_now">Add your new roulette now</string>
+    <string name="edit_roulette">Edit Roulette</string>
+    <string name="add_roulette">Add Roulette</string>
+    <string name="name">Name</string>
+    <string name="enter_name_roulette">Enter name roulette</string>
+    <string name="enter_option">Enter your answer here</string>
+    <string name="option">Option %d</string>
+    <string name="add_option">+ Add option</string>
+    <string name="preview">Preview</string>
+    <string name="save_and_spin"><![CDATA[Save & Spin]]></string>
+    <string name="remove">Remove %s</string>
+    <string name="remove_confirm">Do you want to remove this ?</string>
+    <string name="color">Color</string>
+    <string name="spin">Spin</string>
+    <string name="close">Close</string>
+    <string name="edit">Edit</string>
+</resources>

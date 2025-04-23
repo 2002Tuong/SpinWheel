@@ -1,0 +1,64 @@
+[
+    {
+        "name": "What are you eating",
+        "options": [
+            {
+                "option": "Ice Cream",
+                "color": "#FFFECFB3"
+            },
+            {
+                "option": "Salad",
+                "color": "#FFB416CD"
+            },
+            {
+                "option": "Fried Rice",
+                "color": "#FFC2CFA1"
+            },
+            {
+                "option": "Ice Cream",
+                "color": "#FFFECFB3"
+            },
+            {
+                "option": "Sushi",
+                "color": "#FF001F3E"
+            },
+            {
+                "option": "Tacos",
+                "color": "#FFFFEB56"
+            },
+            {
+                "option": "Pasta",
+                "color": "#FFFF6600"
+            },
+            {
+                "option": "Steak",
+                "color": "#FFD91756"
+            },
+            {
+                "option": "Burger",
+                "color": "#FF8FD04E"
+            },
+            {
+                "option": "Soup",
+                "color": "#FFD91136"
+            },
+            {
+                "option": "Pizza",
+                "color": "#FF705C53"
+            }
+        ]
+    },
+    {
+        "name": "Yes or No",
+        "options": [
+            {
+                "option": "Yes",
+                "color": "#FFFFF3B6"
+            },
+            {
+                "option": "No",
+                "color": "#FFFECFB3"
+            }
+        ]
+    }
+]

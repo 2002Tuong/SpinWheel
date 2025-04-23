@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Spin Wheel</string>
+    <string name="roulette">Roulette</string>
+    <string name="roulette_description">A wheel spinner for a random picker</string>
+    <string name="choose_number">Choose Number</string>
+    <string name="choose_number_description">Choose random number</string>
+    <string name="ranking">Ranking</string>
+    <string name="ranking_description">Random player rating</string>
+    <string name="homograft">Homograft</string>
+    <string name="homograft_description">Dive into random team</string>
+</resources>
