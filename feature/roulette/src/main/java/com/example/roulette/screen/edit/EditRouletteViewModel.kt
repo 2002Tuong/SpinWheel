@@ -1,6 +1,5 @@
 package com.example.roulette.screen.edit
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,7 +43,6 @@ class EditRouletteViewModel @Inject constructor(
                         options = roulette.options,
                         isEditing = true,
                         isOptionError = roulette.options.map { false }) }
-                    Log.d("xxx","ROulete get id : ${roulette.id}")
                 }
 
             } else {
@@ -181,7 +179,11 @@ class EditRouletteViewModel @Inject constructor(
 
             _uiState.update { it.copy(roulette = roulette)}
             viewModelScope.launch {
-                val rouletteId = rouletteRepository.insertRoulette(roulette)
+                val rouletteId = if (!_uiState.value.isEditing) {
+                    rouletteRepository.insertRoulette(roulette)
+                } else {
+                    rouletteRepository.updateRoulette(roulette)
+                }
                 onValidSuccess(rouletteId)
             }
 

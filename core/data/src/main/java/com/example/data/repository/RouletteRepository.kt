@@ -1,6 +1,5 @@
 package com.example.data.repository
 
-import android.util.Log
 import androidx.room.Transaction
 import com.example.database.AppDatabase
 import com.example.database.converter.toOptionEntity
@@ -23,7 +22,7 @@ interface RouletteRepository {
     suspend fun deleteRoulette(rouletteId: Int)
     //Insert Roulette with its options
     suspend fun insertRoulette(roulette: Roulette): Int
-
+    suspend fun updateRoulette(roulette: Roulette): Int
     fun updateCache(roulette: Roulette)
 }
 
@@ -48,9 +47,19 @@ class RouletteRepositoryImpl @Inject constructor(
 
     @Transaction
     override suspend fun insertRoulette(roulette: Roulette): Int {
-        Log.d("xxx", "Insert roulette id: ${roulette.id}")
         val rouletteId = database.rouletteDao().insertRoulette(roulette.toRouletteEntity())
         database.optionDao().addOptions(roulette.options.map { it.toOptionEntity(rouletteId.toInt()) })
+        return rouletteId.toInt()
+    }
+
+    @Transaction
+    override suspend fun updateRoulette(roulette: Roulette): Int {
+
+        val rouletteId = database.rouletteDao().insertRoulette(roulette.toRouletteEntity())
+        database.optionDao()
+            .addOptions(roulette.options.map { it.toOptionEntity(rouletteId.toInt()) })
+        database.rouletteDao().deleteRoulette(roulette.id)
+        database.optionDao().deleteOptions(roulette.id)
         return rouletteId.toInt()
     }
 

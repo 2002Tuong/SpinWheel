@@ -1,11 +1,9 @@
 package com.example.database.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
 import com.example.database.entity.OptionEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -25,7 +23,4 @@ interface OptionDao {
 
     @Query("Delete from OptionEntity where roulette_id = :rouletteId")
     suspend fun deleteOptions(rouletteId: Int)
-
-    @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun updateOption(option: OptionEntity)
 }

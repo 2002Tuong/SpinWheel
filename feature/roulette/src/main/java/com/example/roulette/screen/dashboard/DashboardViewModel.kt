@@ -2,6 +2,7 @@ package com.example.roulette.screen.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.repository.OptionRepository
 import com.example.data.repository.RouletteRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +16,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val rouletteRepository: RouletteRepository,
+    private val optionRepository: OptionRepository
 ) : ViewModel(){
     val roulettes = rouletteRepository.getRoulettes().stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = emptyList())
     private val _uiState = MutableStateFlow(UiState())
@@ -37,6 +39,7 @@ class DashboardViewModel @Inject constructor(
         _uiState.value.deleteIndex?.let {
             viewModelScope.launch {
                 rouletteRepository.deleteRoulette(it)
+                optionRepository.deleteOptions(it)
             }
         }
     }

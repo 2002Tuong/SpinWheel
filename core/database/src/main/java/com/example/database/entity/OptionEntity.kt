@@ -10,7 +10,8 @@ import androidx.room.Relation
 data class OptionEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int=0,
-    @ColumnInfo("roulette_id") val rouletteCreatedId: Int,
+    @ColumnInfo("roulette_id")
+    val rouletteCreatedId: Int,
     val option: String,
     val color: Long,
     val quantity: Int
