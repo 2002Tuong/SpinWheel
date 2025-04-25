@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.repository.RouletteRepository
 import com.example.model.Roulette
+import com.example.utils.AudioPlayer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,7 +16,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    private val rouletteRepository: RouletteRepository
+    private val rouletteRepository: RouletteRepository,
 ) : ViewModel(){
     val roulettes = rouletteRepository.getRoulettes().stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = emptyList())
     private val _uiState = MutableStateFlow(UiState())

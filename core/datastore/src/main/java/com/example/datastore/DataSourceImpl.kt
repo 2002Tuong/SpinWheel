@@ -20,7 +20,25 @@ class DataSourceImpl @Inject constructor(
     override val alreadyPopulateData: Flow<Boolean>
         get() = masterData.map { preferences -> preferences[alreadyPopulateDataKey] == true }
 
+    override val audioPlayName: Flow<String>
+        get() = masterData.map { preferences -> preferences[audioPlayNameKey] ?: "Fate's Chime.mp3" }
+
+    override val shouldPlayAudio: Flow<Boolean>
+        get() = masterData.map { preferences -> preferences[shouldPlayAudioKey] ?: true }
+
     override suspend fun markPopulateData() {
         dataStore.edit { preferences -> preferences[alreadyPopulateDataKey] = true }
+    }
+
+    override suspend fun enableAudio() {
+        dataStore.edit { preferences -> preferences[shouldPlayAudioKey] = true  }
+    }
+
+    override suspend fun disableAudio() {
+        dataStore.edit { preferences -> preferences[shouldPlayAudioKey] = false  }
+    }
+
+    override suspend fun setAudioName(name: String) {
+        dataStore.edit { preferences -> preferences[audioPlayNameKey] = name  }
     }
 }

@@ -1,9 +1,6 @@
 package com.example.home.screen
 
-import android.widget.Space
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.scrollable
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,12 +18,17 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.SWIconButton
 import com.example.designsystem.theme.black
 import com.example.designsystem.theme.neutral_300
@@ -36,21 +38,51 @@ import com.example.home.component.HomeScreenItem
 import com.example.home.model.Game
 import com.example.home.model.GameType
 import com.example.ui.component.NavigationTopBar
+import android.util.Log
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LifecycleStartStopEffectScope
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @Composable
 fun HomeScreen(
     onNavigateToGame: (GameType) -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: HomeScreenViewModel = hiltViewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LifecycleStartEffect(uiState.shouldPlayAudio, uiState.audioName) {
+        if(uiState.shouldPlayAudio) {
+            viewModel.playAudio()
+        } else {
+            viewModel.stopAudio()
+        }
+
+        onStopOrDispose {
+            viewModel.stopAudio()
+        }
+    }
+
     HomeScreenContent(
-        onNavigateToGame = onNavigateToGame,
+        uiState,
+        onNavigateToGame = {
+            onNavigateToGame(it)
+            if(it.gameType == Game.Roulette) {
+                viewModel.stopAudio()
+            }
+        },
+        onDisableAudio = viewModel::disableAudio,
+        onEnableAudio = viewModel::enableAudio,
         modifier = modifier.padding(horizontal = 13.dp)
     )
 }
 
 @Composable
 private fun HomeScreenContent(
+    uiState: HomeScreenViewModel.UiState,
     onNavigateToGame: (GameType) -> Unit,
+    onDisableAudio: () -> Unit,
+    onEnableAudio: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -65,12 +97,26 @@ private fun HomeScreenContent(
             actionButton = {
                 Row {
                     ActionButton(
-                        onClick = {}
+                        onClick = {
+                            if(uiState.shouldPlayAudio) {
+                                onDisableAudio()
+                            } else {
+                                onEnableAudio()
+                            }
+                        }
                     ) {
-                        Icon(
-                            painter = painterResource(com.example.designsystem.R.drawable.volume_up),
-                            contentDescription = "",
-                            modifier = Modifier.size(32.dp))
+                        if(uiState.shouldPlayAudio) {
+                            Icon(
+                                painter = painterResource(com.example.designsystem.R.drawable.volume_up),
+                                contentDescription = "",
+                                modifier = Modifier.size(32.dp))
+                        } else {
+                            Icon(
+                                painter = painterResource(com.example.designsystem.R.drawable.volume_off),
+                                contentDescription = "",
+                                modifier = Modifier.size(32.dp))
+                        }
+
                     }
 
                     Spacer(modifier = Modifier.width(20.dp))

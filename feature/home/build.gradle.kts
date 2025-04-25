@@ -43,6 +43,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:datastore"))
     implementation(project(":core:data"))
+    implementation(project(":core:utils"))
     implementation(project(":domain"))
 
     implementation(libs.androidx.core.ktx)
@@ -56,6 +57,7 @@ dependencies {
     implementation(libs.androidx.material3)
 
     implementation(libs.hilt.android.core)
+    implementation(libs.androidx.media3.common)
     ksp(libs.hilt.android.compile)
     implementation(libs.navigation.hilt.ext)
     implementation(libs.navigation.compose)
