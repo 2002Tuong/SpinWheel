@@ -41,7 +41,7 @@ class HomeScreenViewModel @Inject constructor(
     fun playAudio() {
         Log.d("HomeScreenViewModel", "playAudio: ${_uiState.value.audioName}")
         _uiState.value.audioName?.let {
-            audioPlayer.playFromAssets(it)
+            audioPlayer.playRepeat(it)
         }
     }
 

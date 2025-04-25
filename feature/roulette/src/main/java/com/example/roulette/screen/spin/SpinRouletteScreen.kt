@@ -1,8 +1,10 @@
 package com.example.roulette.screen.spin
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -12,22 +14,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.SWAlertDialog
 import com.example.designsystem.component.SWButton
 import com.example.designsystem.component.SWConfirmDialog
 import com.example.designsystem.theme.SpinWheelTheme
 import com.example.roulette.R
+import com.example.ui.component.CongratulationAnimation
 import com.example.ui.component.NavigationBackButtonWithNoEffect
 import com.example.ui.component.NavigationTopBarTitle
 import com.example.ui.component.SpinWheel
 import com.example.ui.component.rememberSpinWheelState
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 @Composable
@@ -40,6 +42,7 @@ fun SpinRouletteScreen(
     SpinRouletteContent(
         uiState = uiState,
         navigateBack = navigateBack,
+        onSpinStart = viewModel::onSpinStart,
         onSpinEnd = viewModel::onSpinEnd,
         onCloseResultDialog = viewModel::closeDialogResult,
         onRemoveOption = viewModel::removeOption,
@@ -50,87 +53,107 @@ fun SpinRouletteScreen(
 @Composable
 private fun SpinRouletteContent(
     navigateBack: () -> Unit,
+    onSpinStart: () -> Unit,
     onSpinEnd: (Int) -> Unit,
     onCloseResultDialog: () -> Unit,
     onRemoveOption: () -> Unit,
     uiState: SpinRouletteViewModel.UiState,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier.padding(horizontal = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        NavigationTopBarTitle(
-            navigationButton = { NavigationBackButtonWithNoEffect(onClick = navigateBack) }
+    Box {
+        Column(
+            modifier = modifier.padding(horizontal = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(stringResource(R.string.roulette))
+
+            NavigationTopBarTitle(
+                navigationButton = { NavigationBackButtonWithNoEffect(onClick = navigateBack) }
+            ) {
+                Text(stringResource(R.string.roulette))
+            }
+            uiState.roulette?.let {
+                Spacer(modifier = Modifier.height(40.dp))
+
+                val spinState = rememberSpinWheelState(
+                    it.options.size,
+                    onFinished = onSpinEnd
+                )
+                val scope = rememberCoroutineScope()
+                SpinWheel(
+                    spinState,
+                    roulette = it,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                        .padding(horizontal = 20.dp)
+                )
+
+                Spacer(modifier = Modifier.height(40.dp))
+
+                SWButton(onClick = {
+                    scope.launch {
+                        onSpinStart()
+                        spinState.spin()
+                    }
+                }) {
+                    Text(stringResource(R.string.spin))
+                }
+
+                if (uiState.showResult) {
+                    if (uiState.roulette.options.size > 2) {
+                        SWConfirmDialog(
+                            onDismissRequest = onCloseResultDialog,
+                            onOkClick = {
+                                onRemoveOption()
+                                onCloseResultDialog()
+                            },
+                            onCancelClick = onCloseResultDialog,
+                            messageContent = {
+                                Text(
+                                    "We have a winner",
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    uiState.result!!.option,
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+
+                            },
+                            confirmText = { Text(stringResource(R.string.remove, "")) },
+                            cancelText = { Text(stringResource(R.string.close)) },
+                        )
+                    } else {
+                        SWAlertDialog(
+                            onDismissRequest = onCloseResultDialog,
+                            onOkClick = onCloseResultDialog,
+                            messageContent = {
+                                Text(
+                                    "We have a winner",
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    uiState.result!!.option,
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+
+                            },
+                            confirmText = { Text(stringResource(R.string.close)) },
+                        )
+                    }
+                }
+            }
         }
-        uiState.roulette?.let {
-            Spacer(modifier = Modifier.height(40.dp))
-
-            val spinState = rememberSpinWheelState(it.options.size,
-                onFinished = onSpinEnd)
-            val scope = rememberCoroutineScope()
-            SpinWheel(
-                spinState,
-                roulette = it,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .padding(horizontal = 20.dp)
+        if (uiState.playingResultAnimation) {
+            CongratulationAnimation(
+                isPlay = uiState.playingResultAnimation,
+                modifier = Modifier.fillMaxSize()
             )
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-
-
-            SWButton(onClick = {
-                scope.launch {
-                    spinState.spin()
-                }
-            }) {
-                Text(stringResource(R.string.spin))
-            }
-
-            if(uiState.showResult) {
-                if(uiState.roulette.options.size > 2) {
-                    SWConfirmDialog(
-                        onDismissRequest = onCloseResultDialog,
-                        onOkClick = {
-                            onRemoveOption()
-                            onCloseResultDialog()
-                        },
-                        onCancelClick = onCloseResultDialog,
-                        messageContent = {
-                            Text("We have a winner",
-                                style = MaterialTheme.typography.bodyLarge)
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(uiState.result!!.option,
-                                style = MaterialTheme.typography.titleLarge)
-
-                        },
-                        confirmText = { Text(stringResource(R.string.remove, "")) },
-                        cancelText = { Text(stringResource(R.string.close)) },
-                    )
-                } else {
-                    SWAlertDialog(
-                        onDismissRequest = onCloseResultDialog,
-                        onOkClick = onCloseResultDialog,
-                        messageContent = {
-                            Text("We have a winner",
-                                style = MaterialTheme.typography.bodyLarge)
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(uiState.result!!.option,
-                                style = MaterialTheme.typography.titleLarge)
-
-                        },
-                        confirmText = { Text(stringResource(R.string.close)) },
-                    )
-                }
-            }
         }
     }
+
+
 }
 
 @Preview
@@ -140,6 +163,7 @@ private fun SpinRouletteContentPreview() {
         SpinRouletteContent(
             uiState = SpinRouletteViewModel.UiState(),
             navigateBack = {},
+            onSpinStart = {},
             onSpinEnd = {},
             onCloseResultDialog = {  },
             onRemoveOption = {},

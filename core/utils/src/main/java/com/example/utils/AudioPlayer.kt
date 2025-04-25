@@ -19,7 +19,7 @@ class AudioPlayer(
     val isPlaying: Boolean
         get() = player.isPlaying
 
-    fun playFromAssets(assetFileName: String) {
+    private fun prepareFile(assetFileName: String) {
         try {
             val uri = Uri.parse("file:///android_asset/$assetFileName")
             val mediaItem = MediaItem.Builder()
@@ -29,6 +29,14 @@ class AudioPlayer(
 
             player.setMediaItem(mediaItem)
             player.prepare()
+        } catch (e: IOException) {
+            e.printStackTrace()
+        }
+    }
+
+    fun playRepeat(assetFileName: String) {
+        prepareFile(assetFileName)
+        try {
             player.repeatMode = ExoPlayer.REPEAT_MODE_ONE
             player.playWhenReady = true
         }catch (e: IOException) {
@@ -53,11 +61,32 @@ class AudioPlayer(
         player.release()
     }
 
+    private fun playOnetime(assetFileName: String) {
+        prepareFile(assetFileName)
+        try {
+            player.repeatMode = ExoPlayer.REPEAT_MODE_OFF
+            player.playWhenReady = true
+        } catch (e: IOException) {
+            e.printStackTrace()
+        }
+    }
+
+    fun playSpinAudio() {
+        playOnetime(AUDIO.AUDIO4.fileName)
+    }
+
+    fun playSpinResultAudio() {
+        stop()
+        playOnetime(AUDIO.AUDIO5.fileName)
+    }
+
     companion object {
         enum class AUDIO(val fileName: String) {
             AUDIO1("Fate's Chime.mp3"),
             AUDIO2("Mystery Bell.mp3"),
-            AUDIO3("Number Reveal")
+            AUDIO3("Number Reveal"),
+            AUDIO4("spinning_sound.mp3"),
+            AUDIO5("spinning_result.mp3")
         }
     }
 }
