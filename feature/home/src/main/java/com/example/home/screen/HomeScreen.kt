@@ -29,9 +29,9 @@ import com.example.designsystem.component.SWIconButton
 import com.example.designsystem.theme.neutral_300
 import com.example.home.R
 import com.example.home.component.HomeScreenItem
-import com.example.home.model.Game
-import com.example.home.model.GameType
 import com.example.ui.component.NavigationTopBar
+import com.example.ui.model.Game
+import com.example.ui.model.GameType
 
 @Composable
 fun HomeScreen(

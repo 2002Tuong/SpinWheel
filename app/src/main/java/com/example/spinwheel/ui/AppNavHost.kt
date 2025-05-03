@@ -13,6 +13,8 @@ import com.example.roulette.screen.edit.EditRouletteScreen
 import com.example.roulette.screen.preview.PreviewScreen
 import com.example.roulette.screen.spin.SpinRouletteScreen
 import com.example.spinwheel.ui.splash.SplashScreen
+import com.example.touch.navigation.TouchRoute
+import com.example.touch.screen.procces.TouchProcessScreen
 
 @Composable
 fun AppNavHost(
@@ -64,6 +66,12 @@ fun AppNavHost(
 
         composable<RouletteRoute.Spin> {
             SpinRouletteScreen(
+                navigateBack = appNavigation::navigateBack
+            )
+        }
+
+        composable<TouchRoute.Process> {
+            TouchProcessScreen(
                 navigateBack = appNavigation::navigateBack
             )
         }

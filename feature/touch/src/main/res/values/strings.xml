@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="instruction_ranking">Touch the screen. The spinning wheel will rank the position for you</string>
+    <string name="instruction_choose_number">Touch the screen to choose one number</string>
+    <string name="instruction_homo_graft">Select the team number you want and touch the screen</string>
+    <string name="ranking">Ranking</string>
+    <string name="choose_number">Choose Number</string>
+    <string name="homograft">Homograft</string>
+    <string name="result">Result</string>
+    <string name="dare">Dare</string>
+</resources>

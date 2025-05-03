@@ -1,11 +1,24 @@
 package com.example.ui.model
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntOffset
+import com.example.designsystem.theme.Color16
 import com.example.designsystem.theme.pickerColor
 import com.example.designsystem.theme.white
+import com.example.ui.R
 import com.example.ui.component.FingerTouchPoint
+import com.example.ui.component.RankingMedal
+import kotlin.random.Random
 
-interface FingerPointHandler {
+interface FingerPointHandler<T> {
     /**
         Select color for each finger point
      */
@@ -13,56 +26,191 @@ interface FingerPointHandler {
 
     /**
      *  handle each activity of each feature
+     *  params: base on the feature
      */
-    fun action(finger: List<FingerTouchPoint>)
+    fun action(finger: List<FingerTouchPoint>, param: Int = 1): T
 
     /**
-     * handle the result
+     * draw UI when [action] finished
      */
-    fun onResult()
+    @Composable
+    fun DrawUI(
+        modifier: Modifier
+    )
+
+    /**
+     * When finger up
+     */
+    fun onFingerUp(color: Color)
 }
 
-class Ranking : FingerPointHandler {
+class Ranking : FingerPointHandler<List<FingerTouchPoint>> {
+    private val pickedColor = mutableListOf<Color>()
+    private var currentColor: Color? = null
     override fun randomnize(): Color {
-        return pickerColor.random()
+        currentColor = try {
+            pickerColor.filter { !pickedColor.contains(it) }.random()
+        } catch (e: NoSuchElementException) {
+            throw Exception("Had reached limit")
+        }
+        pickedColor.add(currentColor!!)
+        return currentColor!!
     }
 
-    override fun action(finger: List<FingerTouchPoint>) {
-        val listRanking = finger.indices.toList()
-        listRanking.shuffled()
-        val mapRanking = finger.zip(listRanking)
+    private var result: List<FingerTouchPoint> = emptyList()
+    override fun action(finger: List<FingerTouchPoint>, param: Int): List<FingerTouchPoint> {
+        result = finger.shuffled().filterIndexed { index, _ -> index <= 2 }
+        return result
     }
 
-    override fun onResult() {
-        TODO("Not yet implemented")
+    @Composable
+    override fun DrawUI(
+        modifier: Modifier
+    ) {
+        result.forEachIndexed { index, it ->
+            val textMeasurer = rememberTextMeasurer()
+            val textLayoutResult = textMeasurer.measure(
+                (index + 1).toString(),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            val height = textLayoutResult.size.height
+            val width = textLayoutResult.size.width
+            Text((index + 1).toString(),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color16,
+                modifier = Modifier.offset {
+                    val pos = it.position
+                    IntOffset(pos.x.toInt() - width / 2, (pos.y - height.toFloat() / 2).toInt())
+                })
+
+            RankingMedal(
+                ranking = (index + 1),
+                modifier = Modifier.offset {
+                    val pos = it.position
+                    val size = it.size
+                    IntOffset(
+                        pos.x.toInt(),
+                        (pos.y - size * it.animatable.targetValue * 1.26f).toInt()
+                    )
+                }
+            )
+        }
+    }
+
+    override fun onFingerUp(color: Color) {
+        pickedColor.remove(color)
     }
 }
 
-class ChooseNumber(private val number: Int) : FingerPointHandler {
+class ChooseNumber : FingerPointHandler<List<FingerTouchPoint>> {
+
+    private val pickedColor = mutableListOf<Color>()
+    private var currentColor: Color? = null
+
     override fun randomnize(): Color {
-        return pickerColor.random()
+        currentColor = try {
+            pickerColor.filter { !pickedColor.contains(it) }.random()
+        } catch (e: NoSuchElementException) {
+            throw Exception("Reach limit exception")
+        }
+        pickedColor.add(currentColor!!)
+        return currentColor!!
     }
 
-    override fun action(finger: List<FingerTouchPoint>) {
-        val chooseItem = finger.shuffled().take(number)
+    private var result: List<FingerTouchPoint> = emptyList()
+    override fun action(finger: List<FingerTouchPoint>, param: Int): List<FingerTouchPoint> {
+        val chooseItem = finger.shuffled().take(param)
+        result = chooseItem
+        return chooseItem
     }
 
-    override fun onResult() {
-        TODO("Not yet implemented")
+    @Composable
+    override fun DrawUI(
+        modifier: Modifier
+    ) {
+        val textMeasurer = rememberTextMeasurer()
+        val textLayoutResult = textMeasurer.measure(
+            stringResource(R.string.winner),
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        val width = textLayoutResult.size.width
+        val height = textLayoutResult.size.height
+        result.forEach {
+            Text(stringResource(R.string.winner),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .offset {
+                        val pos = it.position
+                        val size = it.size
+                        IntOffset(
+                            pos.x.toInt() - width / 2,
+                            (pos.y - size * it.animatable.value * 1.26f - height.toFloat()).toInt()
+                        )
+                    }
+            )
+        }
+    }
+
+    override fun onFingerUp(color: Color) {
+        pickedColor.remove(currentColor)
     }
 }
 
-class HomoGraft(private val number: Int) : FingerPointHandler {
+class HomoGraft : FingerPointHandler<Map<List<FingerTouchPoint>, Color>> {
     override fun randomnize(): Color {
         return white
     }
 
-    override fun action(finger: List<FingerTouchPoint>) {
-        TODO("Not yet implemented")
+    private var result: Map<List<FingerTouchPoint>, Color> = emptyMap()
+    override fun action(
+        finger: List<FingerTouchPoint>,
+        param: Int
+    ): Map<List<FingerTouchPoint>, Color> {
+        if (finger.size < param) {
+            throw Exception("Please input more than or equal to $param")
+        }
+        val res = MutableList(param) { mutableListOf<FingerTouchPoint>() }
+        finger.forEach {
+            val group = Random.nextInt(0, param)
+            res[group].add(it)
+        }
+
+        val selectedColor = pickerColor.shuffled().take(param)
+        result = res.zip(selectedColor).toMap()
+        return result
     }
 
-    override fun onResult() {
-        TODO("Not yet implemented")
+    @Composable
+    override fun DrawUI(
+        modifier: Modifier
+    ) {
+
+        Canvas(modifier) {
+            result.keys.forEach { component ->
+                val color = result[component]!!
+                component.forEachIndexed { index, item ->
+                    val item2 = component[(index + 1) % component.size]
+
+                    drawLine(
+                        color = color,
+                        start = item.position,
+                        end = item2.position,
+                        strokeWidth = 20f
+                    )
+
+                    drawCircle(
+                        color = color,
+                        center = item.position,
+                        radius = item.size,
+                    )
+                }
+
+            }
+        }
     }
 
+    override fun onFingerUp(color: Color) {
+
+    }
 }

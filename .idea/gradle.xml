@@ -26,6 +26,7 @@
             <option value="$PROJECT_DIR$/feature" />
             <option value="$PROJECT_DIR$/feature/home" />
             <option value="$PROJECT_DIR$/feature/roulette" />
+            <option value="$PROJECT_DIR$/feature/touch" />
           </set>
         </option>
         <option name="resolveExternalAnnotations" value="false" />

@@ -1,7 +1,5 @@
 package com.example.ui.component
 
-import android.util.Log
-import androidx.compose.animation.Animatable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.EaseOutQuad
@@ -16,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -35,28 +32,29 @@ import com.example.designsystem.theme.red_700
 import com.example.designsystem.theme.yellow_200
 import com.example.designsystem.theme.yellow_500
 import com.example.designsystem.theme.yellow_700
-import com.example.ui.utils.Constants
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import kotlin.math.min
 import kotlin.time.Duration.Companion.seconds
 
-fun Modifier.mutipleTouchHandle(
+fun Modifier.multipleTouchHandle(
     fingerTouchState: FingerTouchState,
+    colorSelected: () -> Color,
+    onFingerUp: (Color) -> Unit,
+    enable: Boolean = true,
 ) = composed {
-
-    this.pointerInput(Unit) {
+    this.pointerInput(enable) {
         awaitPointerEventScope {
-            while (true) {
-                val event =  awaitPointerEvent()
+            while (enable) {
+                val event = awaitPointerEvent()
                 val eventChanges = event.changes.filter { it.pressed && !it.isConsumed}
                 if (eventChanges.size > fingerTouchState.size() ) {
                     val lastItem = eventChanges.last()
-                    fingerTouchState.addNewPoint(lastItem.position, colors[eventChanges.lastIndex])
+                    fingerTouchState.addNewPoint(lastItem.position, colorSelected())
                 } else if(eventChanges.size == fingerTouchState.size()) {
                     fingerTouchState.update(eventChanges.map { it.position })
                 } else {
                     fingerTouchState.remove(eventChanges.map { it.position })
+                    fingerTouchState.removeColor.forEach { onFingerUp(it) }
                 }
 
                 eventChanges.forEach { it.consume() }
@@ -75,7 +73,7 @@ fun DrawPointingPosition(
             drawFingerPointer(
                 color = item.color,
                 center = item.position,
-                size = 100f,
+                size = item.size,
                 motionBorder = item.animatable.value,
             )
         }
@@ -90,7 +88,7 @@ fun Modifier.drawPointingPosition(
             drawFingerPointer(
                 color = item.color,
                 center = item.position,
-                size = Constants.MINIMUM_RADIUS,
+                size = item.size,
                 motionBorder = item.animatable.value,
             )
         }
@@ -114,6 +112,8 @@ fun DrawScope.drawFingerPointer(
 data class FingerTouchPoint(
     val position: Offset,
     val color: Color,
+    //Radius of inside circle
+    val size: Float = 100f,
     val animatable: Animatable<Float, AnimationVector1D>
 )
 
@@ -122,6 +122,8 @@ class FingerTouchState(
 ) {
     private val state = mutableStateListOf<FingerTouchPoint>()
     val listFingerPoint get() =  state.toList()
+    lateinit var removeColor: List<Color>
+        private set
     fun addNewPoint(offset: Offset, color: Color) {
         val animatable = Animatable(1f)
         scope.launch {
@@ -135,12 +137,14 @@ class FingerTouchState(
                     repeatMode = RepeatMode.Reverse
                 ))
         }
-        val newFingerTouch = FingerTouchPoint(offset, color, animatable)
+        val newFingerTouch =
+            FingerTouchPoint(position = offset, color = color, animatable = animatable)
         state.add(newFingerTouch)
     }
 
     fun remove(offsets: List<Offset>) {
         val removeKey = state.filter { !offsets.contains(it.position) }
+        removeColor = removeKey.map { it.color }
         state.removeAll(removeKey)
     }
 
