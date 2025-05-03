@@ -1,6 +1,5 @@
 package com.example.ui.component
 
-import android.util.Log
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOutQuad
 import androidx.compose.animation.core.Easing
@@ -149,7 +148,6 @@ class SpinWheelState(
         spinnedState = SpinState.Running
         val randomRotationDegree = randomRotationDegree()
         val destinationAngle =rotate.value + (360f * rotationPerSecond *  durationMillis / 1000) + (resultDegree ?: randomRotationDegree)
-        Log.d("xxx", "destionAngle: ${destinationAngle}")
         rotateAnimatable.animateTo(
             destinationAngle,
             animationSpec = tween(
@@ -159,12 +157,9 @@ class SpinWheelState(
         )
 
         val pieDegree = 360f / pieCount
-        Log.d("xxx", "PieCount $pieCount")
         //Here 360f - value because rotate in Clockwise and draw piece also in Clockwise
         val quotient = ceil(((360f - (destinationAngle % 360f)) / pieDegree)).toInt()
-        Log.d("xxx", "quotient: ${quotient}")
         val resultIndex = quotient - 1
-        Log.d("xxx", "resultIndex: ${resultIndex}")
         onFinished(resultIndex)
         spinnedState = SpinState.Stopped
     }

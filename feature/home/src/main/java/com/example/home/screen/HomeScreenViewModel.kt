@@ -1,6 +1,5 @@
 package com.example.home.screen
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.datastore.DataStoreSource
@@ -32,14 +31,12 @@ class HomeScreenViewModel @Inject constructor(
 
         viewModelScope.launch {
             dataStore.audioPlayName.collectLatest { name ->
-                Log.d("HomeScreenViewModel", "collect: $name")
                 _uiState.update { it.copy(audioName = name) }
             }
         }
     }
 
     fun playAudio() {
-        Log.d("HomeScreenViewModel", "playAudio: ${_uiState.value.audioName}")
         _uiState.value.audioName?.let {
             audioPlayer.playRepeat(it)
         }
