@@ -1,5 +1,6 @@
 package com.example.home.screen
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.datastore.DataStoreSource
@@ -15,13 +16,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
-    private val audioPlayer: AudioPlayer,
-    private val dataStore: DataStoreSource
+    private val dataStore: DataStoreSource,
+    private val audioPlayer: AudioPlayer
 ) : ViewModel()  {
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState = _uiState.asStateFlow()
-
+    private var audioName: String = ""
     init {
         viewModelScope.launch {
             dataStore.shouldPlayAudio.collectLatest { shouldPlayAudio ->
@@ -30,21 +31,12 @@ class HomeScreenViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            dataStore.audioPlayName.collectLatest { name ->
-                _uiState.update { it.copy(audioName = name) }
+            dataStore.audioPlayName.collectLatest { fileName ->
+                audioName = fileName
             }
         }
     }
 
-    fun playAudio() {
-        _uiState.value.audioName?.let {
-            audioPlayer.playRepeat(it)
-        }
-    }
-
-    fun stopAudio() {
-        audioPlayer.stop()
-    }
 
    fun disableAudio() {
        viewModelScope.launch(Dispatchers.IO) {
@@ -58,17 +50,19 @@ class HomeScreenViewModel @Inject constructor(
        }
    }
 
-   fun releaseAudio() {
-       audioPlayer.release()
-   }
+    fun playAudioIfNeed() {
+        if (_uiState.value.shouldPlayAudio) {
+            if (audioName.isNotEmpty()) {
+                Log.d("xxx", "playAudioIfNeed: $audioName")
+                audioPlayer.playRepeat(audioName)
+            } else {
+                audioPlayer.play()
+            }
 
-   override fun onCleared() {
-       super.onCleared()
-       releaseAudio()
-   }
+        }
+    }
 
    data class UiState(
        val shouldPlayAudio: Boolean = true,
-       val audioName: String? = null
    )
 }

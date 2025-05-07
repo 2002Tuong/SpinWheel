@@ -17,7 +17,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -26,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.SWSelectQuantityDropDown
 import com.example.touch.screen.procces.component.instruction
 import com.example.touch.screen.procces.component.title
+import com.example.ui.component.CongratulationAnimation
 import com.example.ui.component.DrawPointingPosition
 import com.example.ui.component.FingerTouchPoint
 import com.example.ui.component.NavigationBackButtonWithNoEffect
@@ -33,12 +38,15 @@ import com.example.ui.component.NavigationTopBarTitle
 import com.example.ui.component.multipleTouchHandle
 import com.example.ui.component.rememberFingerTouchState
 import com.example.ui.model.Game
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun TouchProcessScreen(
     navigateBack: () -> Unit,
+    navigateToResult: (gameType: Game, param: Any?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TouchProcessViewModel = hiltViewModel()
 ) {
@@ -58,7 +66,10 @@ fun TouchProcessScreen(
         onProcessTouch = viewModel::process,
         selectedColor = viewModel::selectColor,
         onFingerUp = viewModel::onFingerUp,
+        saveScreenshot = viewModel::saveScreenshot,
         navigateBack = navigateBack,
+        navigateToResult = navigateToResult,
+        playResultSound = viewModel::playMusic,
         modifier = modifier
     )
 }
@@ -71,7 +82,10 @@ fun TouchProcessContent(
     selectedColor: () -> Color,
     onFingerUp: (color: Color) -> Unit,
     changeQuantity: (quantity: Int) -> Unit,
+    saveScreenshot: (image: ImageBitmap) -> Unit,
     navigateBack: () -> Unit,
+    navigateToResult: (gameType: Game, param: Any?) -> Unit,
+    playResultSound: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -114,6 +128,7 @@ fun TouchProcessContent(
 
         val fingerTouchState = rememberFingerTouchState()
         val scope = rememberCoroutineScope()
+        val graphicsLayer = rememberGraphicsLayer()
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -124,6 +139,18 @@ fun TouchProcessContent(
                     colorSelected = selectedColor,
                     onFingerUp = onFingerUp
                 )
+                .drawWithContent {
+
+                    // call record to capture the content in the graphics layer
+                    graphicsLayer.record {
+                        // draw the contents of the composable into the graphics layer
+                        this@drawWithContent.drawContent()
+                    }
+                    // draw the graphics layer on the visible canvas
+                    drawLayer(graphicsLayer)
+
+
+                }
         ) {
             DrawPointingPosition(
                 fingerTouchState = fingerTouchState,
@@ -132,6 +159,23 @@ fun TouchProcessContent(
 
             if (uiState.processDone) {
                 onResultUI(Modifier.fillMaxSize())
+                CongratulationAnimation(isPlay = true, modifier = Modifier.fillMaxSize())
+            }
+        }
+
+        LaunchedEffect(uiState.processDone) {
+            if (uiState.processDone) {
+                playResultSound()
+                delay(1500L)
+                scope.launch(Dispatchers.Default) {
+                    val imgBitmap = graphicsLayer.toImageBitmap()
+                    withContext(Dispatchers.Main) {
+                        saveScreenshot(imgBitmap)
+                        //navigate to result screen
+                        navigateToResult(uiState.gameType, uiState.quantity)
+                    }
+
+                }
             }
         }
 

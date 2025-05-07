@@ -16,12 +16,19 @@ class DefaultTouchNavigation(private val navController: NavController) : TouchNa
     }
 
     override fun navigateToResult() {
-        navController.navigate(TouchRoute.Result)
+        navController.navigate(TouchRoute.Result) {
+            popUpTo<TouchRoute.Process> {
+                inclusive = true
+            }
+        }
     }
 
     override fun navigateToDare(quantity: Int) {
-        navController.navigate(TouchRoute.Dare(quantity))
-
+        navController.navigate(TouchRoute.Dare(quantity)) {
+            popUpTo<TouchRoute.Process> {
+                inclusive = true
+            }
+        }
     }
 
 }

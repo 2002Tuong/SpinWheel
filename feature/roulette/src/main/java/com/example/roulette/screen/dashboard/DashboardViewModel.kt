@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.repository.OptionRepository
 import com.example.data.repository.RouletteRepository
+import com.example.utils.AudioPlayer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,12 +17,16 @@ import javax.inject.Inject
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val rouletteRepository: RouletteRepository,
-    private val optionRepository: OptionRepository
+    private val optionRepository: OptionRepository,
+    audioPlayer: AudioPlayer
 ) : ViewModel(){
     val roulettes = rouletteRepository.getRoulettes().stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = emptyList())
     private val _uiState = MutableStateFlow(UiState())
     val uiState = _uiState.asStateFlow()
 
+    init {
+        audioPlayer.stop()
+    }
 
     fun openMenu() {
         _uiState.update { it.copy(showMenuDialog = true) }
@@ -43,6 +48,8 @@ class DashboardViewModel @Inject constructor(
             }
         }
     }
+
+
     data class UiState (
         val showMenuDialog: Boolean = false,
         val deleteIndex: Int? = 0

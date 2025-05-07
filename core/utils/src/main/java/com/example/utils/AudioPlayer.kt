@@ -2,8 +2,10 @@ package com.example.utils
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import java.io.IOException
 
@@ -15,6 +17,34 @@ class AudioPlayer(
         .setHandleAudioBecomingNoisy(true)
         //.setWakeMode(C.WAKE_MODE_LOCAL)
         .build()
+
+    init {
+        count++
+        Log.d("xxx", "AudioPlayer init $count")
+        player.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                super.onPlaybackStateChanged(playbackState)
+                when (playbackState) {
+                    Player.STATE_BUFFERING -> {
+                        Log.d("xxx", "STATE_BUFFERING")
+                    }
+
+                    Player.STATE_READY -> {
+                        Log.d("xxx", "STATE_READY")
+                    }
+
+                    Player.STATE_ENDED -> {
+                        Log.d("xxx", "STATE_ENDED")
+                    }
+
+                    Player.STATE_IDLE -> {
+                        Log.d("xxx", "STATE_IDLE")
+                    }
+                }
+            }
+        })
+    }
+
 
     val isPlaying: Boolean
         get() = player.isPlaying
@@ -44,9 +74,10 @@ class AudioPlayer(
         }
     }
 
-    fun pause() {
-        if(isPlaying) {
-            player.pause()
+    fun play() {
+        if (!isPlaying) {
+            player.prepare()
+            player.play()
         }
     }
 
@@ -80,13 +111,19 @@ class AudioPlayer(
         playOnetime(AUDIO.AUDIO5.fileName)
     }
 
+    fun playTouchGameResultAudio() {
+        playOnetime(AUDIO.AUDIO6.fileName)
+    }
+
     companion object {
+        var count = 0
         enum class AUDIO(val fileName: String) {
             AUDIO1("Fate's Chime.mp3"),
             AUDIO2("Mystery Bell.mp3"),
             AUDIO3("Number Reveal"),
             AUDIO4("spinning_sound.mp3"),
-            AUDIO5("spinning_result.mp3")
+            AUDIO5("spinning_result.mp3"),
+            AUDIO6("main_result.mp3")
         }
     }
 }

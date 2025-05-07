@@ -14,7 +14,9 @@ import com.example.roulette.screen.preview.PreviewScreen
 import com.example.roulette.screen.spin.SpinRouletteScreen
 import com.example.spinwheel.ui.splash.SplashScreen
 import com.example.touch.navigation.TouchRoute
+import com.example.touch.screen.dare.DareScreenScreen
 import com.example.touch.screen.procces.TouchProcessScreen
+import com.example.touch.screen.result.ResultScreenScreen
 
 @Composable
 fun AppNavHost(
@@ -72,6 +74,21 @@ fun AppNavHost(
 
         composable<TouchRoute.Process> {
             TouchProcessScreen(
+                navigateBack = appNavigation::navigateBack,
+                navigateToResult = appNavigation::navigateToResult,
+            )
+        }
+
+        composable<TouchRoute.Result> {
+            ResultScreenScreen(
+                navigateBack = appNavigation::navigateBack,
+                navigateToHome = appNavigation::navigateBack,
+                tryAgain = appNavigation::navigateBack
+            )
+        }
+
+        composable<TouchRoute.Dare> {
+            DareScreenScreen(
                 navigateBack = appNavigation::navigateBack
             )
         }

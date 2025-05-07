@@ -3,6 +3,7 @@ package com.example.touch.screen.procces
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.navigation.toRoute
@@ -14,6 +15,8 @@ import com.example.ui.model.FingerPointHandler
 import com.example.ui.model.Game
 import com.example.ui.model.HomoGraft
 import com.example.ui.model.Ranking
+import com.example.ui.utils.ScreenshotStore
+import com.example.utils.AudioPlayer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +25,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TouchProcessViewModel @Inject constructor(
+    private val screenshotStore: ScreenshotStore,
+    private val audioPlayer: AudioPlayer,
     saveStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val gameType = saveStateHandle.toRoute<TouchRoute.Process>().gameType
@@ -47,6 +52,7 @@ class TouchProcessViewModel @Inject constructor(
 
             else -> throw UnsupportedOperationException("This game type not supported")
         }
+
     }
 
     fun process(finger: List<FingerTouchPoint>) {
@@ -80,6 +86,14 @@ class TouchProcessViewModel @Inject constructor(
 
     fun setQuantity(quantity: Int) {
         _uiState.update { it.copy(quantity = quantity) }
+    }
+
+    fun saveScreenshot(imageBitmap: ImageBitmap) {
+        screenshotStore.captureImage(imageBitmap)
+    }
+
+    fun playMusic() {
+        audioPlayer.playTouchGameResultAudio()
     }
 
     data class UiState(

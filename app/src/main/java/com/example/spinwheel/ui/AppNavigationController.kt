@@ -41,4 +41,15 @@ class AppNavigationController(
             else -> navigateToTouchProcess(game.gameType)
         }
     }
+
+    fun navigateToResult(game: Game, params: Any? = null) {
+        when (game) {
+            Game.Roulette -> throw Exception("Not supported this game")
+            Game.ChooseNumber -> {
+                navigateToDare(params as Int)
+            }
+
+            else -> navigateToResult()
+        }
+    }
 }
