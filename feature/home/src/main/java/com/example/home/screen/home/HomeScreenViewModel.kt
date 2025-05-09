@@ -1,4 +1,4 @@
-package com.example.home.screen
+package com.example.home.screen.home
 
 import android.util.Log
 import androidx.lifecycle.ViewModel

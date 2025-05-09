@@ -120,7 +120,7 @@ class AudioPlayer(
         enum class AUDIO(val fileName: String) {
             AUDIO1("Fate's Chime.mp3"),
             AUDIO2("Mystery Bell.mp3"),
-            AUDIO3("Number Reveal"),
+            AUDIO3("Number Reveal.mp3"),
             AUDIO4("spinning_sound.mp3"),
             AUDIO5("spinning_result.mp3"),
             AUDIO6("main_result.mp3")

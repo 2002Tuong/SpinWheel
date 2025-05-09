@@ -1,4 +1,4 @@
-package com.example.home.screen
+package com.example.home.screen.home
 
 
 import androidx.compose.foundation.layout.Column
@@ -36,6 +36,7 @@ import com.example.ui.model.GameType
 @Composable
 fun HomeScreen(
     onNavigateToGame: (GameType) -> Unit,
+    onNavigateToSetting: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeScreenViewModel = hiltViewModel()
 ) {
@@ -50,6 +51,7 @@ fun HomeScreen(
         onNavigateToGame = {
             onNavigateToGame(it)
         },
+        onNavigateToSetting = onNavigateToSetting,
         onDisableAudio = viewModel::disableAudio,
         onEnableAudio = viewModel::enableAudio,
         modifier = modifier.padding(horizontal = 13.dp)
@@ -60,6 +62,7 @@ fun HomeScreen(
 private fun HomeScreenContent(
     uiState: HomeScreenViewModel.UiState,
     onNavigateToGame: (GameType) -> Unit,
+    onNavigateToSetting: () -> Unit,
     onDisableAudio: () -> Unit,
     onEnableAudio: () -> Unit,
     modifier: Modifier = Modifier,
@@ -101,10 +104,10 @@ private fun HomeScreenContent(
                     Spacer(modifier = Modifier.width(20.dp))
 
                     ActionButton(
-                        onClick = {}
+                        onClick = onNavigateToSetting
                     ) {
                         Icon(
-                            painter = painterResource(com.example.designsystem.R.drawable.volume_up),
+                            painter = painterResource(R.drawable.ic_setting),
                             contentDescription = "",
                             modifier = Modifier.size(32.dp))
                     }
@@ -173,5 +176,7 @@ val LIST_FEATURE = listOf(
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen(onNavigateToGame = {})
+    HomeScreen(
+        onNavigateToGame = {},
+        onNavigateToSetting = {})
 }

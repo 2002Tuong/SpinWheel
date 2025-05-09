@@ -6,7 +6,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.home.navigation.HomeRoute
-import com.example.home.screen.HomeScreen
+import com.example.home.screen.home.HomeScreen
+import com.example.home.screen.music.MusicScreen
+import com.example.home.screen.setting.SettingScreen
 import com.example.roulette.navigation.RouletteRoute
 import com.example.roulette.screen.dashboard.ListRouletteScreen
 import com.example.roulette.screen.edit.EditRouletteScreen
@@ -38,7 +40,8 @@ fun AppNavHost(
 
         composable<HomeRoute.Home> {
             HomeScreen(
-                onNavigateToGame = appNavigation::navigateToGame
+                onNavigateToGame = appNavigation::navigateToGame,
+                onNavigateToSetting = appNavigation::navigateToSetting
             )
         }
 
@@ -90,6 +93,20 @@ fun AppNavHost(
         composable<TouchRoute.Dare> {
             DareScreenScreen(
                 navigateBack = appNavigation::navigateBack
+            )
+        }
+
+        composable<HomeRoute.Setting> {
+            SettingScreen(
+                onBackClick = appNavigation::navigateBack,
+                onNavigateToMusic = appNavigation::navigateToMusic,
+                onNavigateToLanguage = {}
+            )
+        }
+
+        composable<HomeRoute.Music> {
+            MusicScreen(
+                onBackClick = appNavigation::navigateBack
             )
         }
     }

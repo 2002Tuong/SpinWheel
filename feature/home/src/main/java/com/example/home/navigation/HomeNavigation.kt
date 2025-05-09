@@ -1,12 +1,12 @@
 package com.example.home.navigation
 
 import androidx.navigation.NavController
-import androidx.navigation.NavOptions
-import androidx.navigation.NavOptionsBuilder
 import com.example.ui.utils.popToRoot
 
 interface HomeNavigation {
     fun navigationToHome()
+    fun navigateToSetting()
+    fun navigateToMusic()
 }
 
 class DefaultHomeNavigation(
@@ -16,5 +16,13 @@ class DefaultHomeNavigation(
         navController.navigate(HomeRoute.Home) {
             popToRoot()
         }
+    }
+
+    override fun navigateToSetting() {
+        navController.navigate(HomeRoute.Setting)
+    }
+
+    override fun navigateToMusic() {
+        navController.navigate(HomeRoute.Music)
     }
 }
