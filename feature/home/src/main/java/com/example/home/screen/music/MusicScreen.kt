@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.designsystem.component.SWButton
+import com.example.designsystem.component.SWTextButton
 import com.example.designsystem.theme.SpinWheelTheme
 import com.example.home.R
 import com.example.ui.component.NavigationBackButtonWithNoEffect
@@ -66,13 +65,11 @@ private fun MusicContent(
                 Text(text = stringResource(R.string.music))
             },
             actionButton = {
-                SWButton(
+                SWTextButton(
                     onClick = {
                         onSave()
                         onBackClick()
                     },
-                    shape = MaterialTheme.shapes.large,
-                    modifier = Modifier.wrapContentSize(),
                 ) {
                     Text(
                         text = stringResource(R.string.save),
