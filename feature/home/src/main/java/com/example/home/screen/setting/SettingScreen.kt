@@ -1,5 +1,6 @@
 package com.example.home.screen.setting
 
+import android.app.Activity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,6 +25,7 @@ import com.example.home.R
 import com.example.ui.component.NavigationBackButtonWithNoEffect
 import com.example.ui.component.NavigationTopBarTitle
 import com.example.ui.utils.clickableWithNoEffect
+import com.example.utils.share
 
 @Composable
 fun SettingScreen(
@@ -72,6 +75,9 @@ private fun SettingContent(
 
         Spacer(modifier = Modifier.height(16.dp)) // Space instead of Divider
 
+
+        val activity = LocalContext.current as Activity
+        val appStoreLink = stringResource(R.string.app_store_link)
         // Grouped items
         Column(
             modifier = Modifier.clip(MaterialTheme.shapes.small)
@@ -94,7 +100,7 @@ private fun SettingContent(
             SettingItem(
                 iconRes = R.drawable.ic_share,
                 title = "Share with Friend",
-                onClick = { /* Handle click */ }
+                onClick = { activity.share("I suggest this app : $appStoreLink") }
             )
             SettingItem(
                 iconRes = R.drawable.ic_policy,
