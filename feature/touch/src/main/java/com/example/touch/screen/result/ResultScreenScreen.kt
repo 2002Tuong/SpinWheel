@@ -1,5 +1,6 @@
 package com.example.touch.screen.result
 
+import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,6 +35,7 @@ import com.example.designsystem.theme.neutral_300
 import com.example.touch.R
 import com.example.ui.component.NavigationBackButtonWithNoEffect
 import com.example.ui.component.NavigationTopBarTitle
+import com.example.utils.share
 
 @Composable
 fun ResultScreenScreen(
@@ -105,6 +108,8 @@ private fun ResultScreenContent(
             Spacer(modifier = Modifier.weight(1f))
         }
 
+        val activity = LocalContext.current as Activity
+
         Row(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
@@ -125,7 +130,7 @@ private fun ResultScreenContent(
             Spacer(modifier = Modifier.weight(0.1f))
 
             SWButton(
-                onClick = { /*Share Result*/ },
+                onClick = { uiState.uri?.let { activity.share(it) } },
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
