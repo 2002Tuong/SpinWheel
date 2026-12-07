@@ -71,6 +71,7 @@ jobs:
           git rm -rf --quiet . || true
           rm -rf screenshots
           cp /tmp/out/* .
+          rm -rf app build-logic core domain feature gradle build .gradle .kotlin 2>/dev/null || true
           git add -A
           git commit -m "Screenshots for ${{ matrix.device }} from ${{ github.sha }}"
           git push -f origin "screenshots-${{ matrix.device }}"

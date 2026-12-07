@@ -79,11 +79,30 @@ landscape() {
   sleep 3
 }
 
+report_crash() {
+  adb logcat -d -b crash > "$OUT/crash_log.txt" 2>/dev/null
+  adb logcat -d -v brief '*:E' | tail -300 > "$OUT/errors_log.txt" 2>/dev/null
+  if [ -s "$OUT/crash_log.txt" ]; then
+    grep -E "FATAL|Exception|Error|Caused by|at com\.example" "$OUT/crash_log.txt" | head -25 | while IFS= read -r l; do
+      echo "::error::[$DEVICE] $l"
+    done
+  fi
+}
+trap report_crash EXIT
+
+# Skip the one-time "Viewing full screen" hint shown for immersive apps.
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb logcat -c
+
 # ---------------------------------------------------------------- portrait run
 portrait
 adb shell am start -n $PKG/.MainActivity >/dev/null
-sleep 10   # splash + first-launch seed data
+sleep 12   # splash + first-launch seed data
 shot 01_home 0.5
+dump_ui
+if ! grep -q "$PKG" /tmp/ui.xml; then
+  echo "::error::[$DEVICE] app is not in the foreground after launch"
+fi
 
 # Roulette list -> spin
 tap_text "Roulette" && shot 02_roulette_list
