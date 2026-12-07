@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.withTransaction
 import com.example.database.dao.DareDao
 import com.example.database.dao.OptionDao
 import com.example.database.dao.RouletteDao
@@ -32,3 +33,9 @@ abstract class AppDatabase: RoomDatabase() {
     }
 
 }
+
+/**
+ * Runs [block] atomically. Exposed here so modules that do not depend on room-ktx
+ * (e.g. :core:data) can still group several DAO calls into one transaction.
+ */
+suspend fun <R> AppDatabase.inTransaction(block: suspend () -> R): R = withTransaction(block)

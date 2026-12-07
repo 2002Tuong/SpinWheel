@@ -29,6 +29,7 @@ import com.example.ui.component.CongratulationAnimation
 import com.example.ui.component.NavigationBackButtonWithNoEffect
 import com.example.ui.component.NavigationTopBarTitle
 import com.example.ui.component.SpinWheel
+import com.example.ui.component.pieceCount
 import com.example.ui.component.rememberSpinWheelState
 import kotlinx.coroutines.launch
 
@@ -74,8 +75,10 @@ private fun SpinRouletteContent(
             uiState.roulette?.let {
                 Spacer(modifier = Modifier.height(40.dp))
 
+                // Must be the number of pieces, not options: an option with quantity 3
+                // occupies 3 pieces. Using options.size made the result land on the wrong piece.
                 val spinState = rememberSpinWheelState(
-                    it.options.size,
+                    it.pieceCount(),
                     onFinished = onSpinEnd
                 )
                 val scope = rememberCoroutineScope()
@@ -91,6 +94,7 @@ private fun SpinRouletteContent(
                 Spacer(modifier = Modifier.height(40.dp))
 
                 SWButton(onClick = {
+                    if (spinState.isSpinning) return@SWButton
                     scope.launch {
                         onSpinStart()
                         spinState.spin()
