@@ -206,12 +206,15 @@ fun Modifier.cartoonBackground(
     .drawWithCache {
         val spacing = 36.dp.toPx()
         val radius = 4.dp.toPx()
+        // Read the canvas size here: inside buildList, `size` would mean the list's size.
+        val canvasWidth = size.width
+        val canvasHeight = size.height
         val dots = buildList {
             var row = 0
             var y = spacing / 2
-            while (y < size.height + spacing) {
+            while (y < canvasHeight + spacing) {
                 var x = if (row % 2 == 0) spacing / 2 else spacing
-                while (x < size.width + spacing) {
+                while (x < canvasWidth + spacing) {
                     add(Offset(x, y))
                     x += spacing
                 }
