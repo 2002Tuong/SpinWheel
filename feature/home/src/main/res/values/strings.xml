@@ -16,4 +16,10 @@
     <string name="home_headline">Let\'s play!</string>
     <string name="home_subtitle">Pick a game to start the fun</string>
     <string name="play">Play</string>
+    <string name="truth_or_dare">Truth or Dare</string>
+    <string name="truth_or_dare_description">Spill a secret or take a challenge</string>
+    <string name="team_split">Team Split</string>
+    <string name="team_split_description">Shuffle players into fair teams</string>
+    <string name="dice_and_coin">Dice &amp; Coin</string>
+    <string name="dice_and_coin_description">Roll dice or flip a coin</string>
 </resources>

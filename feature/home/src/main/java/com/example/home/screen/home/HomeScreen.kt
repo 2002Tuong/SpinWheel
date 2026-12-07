@@ -183,7 +183,25 @@ val LIST_FEATURE = listOf(
         thumb = R.drawable.hifive,
         title = R.string.homograft,
         description = R.string.homograft_description,
-        onClick = {})
+        onClick = {}),
+    GameType(
+        gameType = Game.TruthOrDare,
+        thumb = R.drawable.thumb_truth_or_dare,
+        title = R.string.truth_or_dare,
+        description = R.string.truth_or_dare_description,
+        onClick = {}),
+    GameType(
+        gameType = Game.TeamSplit,
+        thumb = R.drawable.thumb_team_split,
+        title = R.string.team_split,
+        description = R.string.team_split_description,
+        onClick = {}),
+    GameType(
+        gameType = Game.DiceCoin,
+        thumb = R.drawable.thumb_dice_coin,
+        title = R.string.dice_and_coin,
+        description = R.string.dice_and_coin_description,
+        onClick = {}),
 )
 
 @Preview(showBackground = true)

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tilted die and a gold coin -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="230dp" android:height="200dp"
+    android:viewportWidth="230" android:viewportHeight="200">
+    <path android:fillColor="#FFF6E9" android:pathData="M0,0h230v200h-230z"/>
+    <group android:rotation="-12" android:pivotX="85" android:pivotY="100">
+        <path android:fillColor="#3B2F4A" android:pathData="M41,61 h88 a16,16 0 0 1 16,16 v88 a16,16 0 0 1 -16,16 h-88 a16,16 0 0 1 -16,-16 v-88 a16,16 0 0 1 16,-16z"/>
+        <path android:fillColor="#FFFFFF" android:strokeColor="#3B2F4A" android:strokeWidth="5"
+            android:pathData="M36,56 h88 a16,16 0 0 1 16,16 v88 a16,16 0 0 1 -16,16 h-88 a16,16 0 0 1 -16,-16 v-88 a16,16 0 0 1 16,-16z"/>
+        <path android:fillColor="#3B2F4A"
+            android:pathData="M50,82 m-10,0 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0 M80,116 m-10,0 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0 M110,150 m-10,0 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0"/>
+    </group>
+    <path android:fillColor="#3B2F4A" android:pathData="M175,84 m-38,0 a38,38 0 1 0 76,0 a38,38 0 1 0 -76,0"/>
+    <path android:fillColor="#FFD45C" android:strokeColor="#3B2F4A" android:strokeWidth="5"
+        android:pathData="M171,80 m-38,0 a38,38 0 1 0 76,0 a38,38 0 1 0 -76,0"/>
+    <path android:fillColor="#00000000" android:strokeColor="#3B2F4A" android:strokeWidth="3"
+        android:pathData="M171,80 m-26,0 a26,26 0 1 0 52,0 a26,26 0 1 0 -52,0"/>
+    <path android:fillColor="#3B2F4A" android:pathData="M163,66 h6 v11 h4 v-11 h6 v28 h-6 v-11 h-4 v11 h-6z"/>
+</vector>

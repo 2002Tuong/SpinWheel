@@ -13,6 +13,8 @@ data class GameType(
 @Serializable
 enum class Game {
     Roulette, ChooseNumber, Ranking, Homograft,
+    // Party games (feature:party), not touch-based
+    TruthOrDare, TeamSplit, DiceCoin,
 }
 
 
