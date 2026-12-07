@@ -149,10 +149,13 @@ private fun WheelPointer(modifier: Modifier = Modifier) {
         modifier = modifier.drawWithCache {
             val hub = size.minDimension * 0.28f
             val outline = 3.dp.toPx()
+            // CacheDrawScope has no `center`, compute it from the size.
+            val cx = size.width / 2
+            val cy = size.height / 2
             val arrow = Path().apply {
-                moveTo(center.x + size.width / 2, center.y)              // tip, 3 o'clock
-                lineTo(center.x + hub * 0.2f, center.y - hub * 0.85f)
-                lineTo(center.x + hub * 0.2f, center.y + hub * 0.85f)
+                moveTo(cx + size.width / 2, cy)              // tip, 3 o'clock
+                lineTo(cx + hub * 0.2f, cy - hub * 0.85f)
+                lineTo(cx + hub * 0.2f, cy + hub * 0.85f)
                 close()
             }
             onDrawBehind {
