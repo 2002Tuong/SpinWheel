@@ -1,5 +1,10 @@
 package com.example.party.screen
 
+import com.example.designsystem.component.centeredMaxWidth
+import com.example.designsystem.component.AdaptiveDefaults
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,10 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -107,6 +111,7 @@ private fun TeamSplitContent(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .centeredMaxWidth(if (teams == null) AdaptiveDefaults.FormMaxWidth else AdaptiveDefaults.GridMaxWidth)
             .padding(horizontal = 16.dp),
     ) {
         NavigationTopBarTitle(
@@ -117,6 +122,11 @@ private fun TeamSplitContent(
         if (teams == null) {
             // ---- Setup: players + number of teams ----
             var input by rememberSaveable { mutableStateOf("") }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+            ) {
             Spacer(modifier = Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
@@ -161,9 +171,8 @@ private fun TeamSplitContent(
 
             FlowRow(
                 modifier = Modifier
-                    .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .heightIn(min = 96.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -196,7 +205,7 @@ private fun TeamSplitContent(
                     onClick = { onTeamCountChange(teamCount - 1) },
                     enabled = teamCount > MIN_TEAMS,
                     size = 44.dp,
-                ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+                ) { Text("-", style = MaterialTheme.typography.titleLarge) }
                 Text(
                     teamCount.toString(),
                     style = MaterialTheme.typography.headlineSmall,
@@ -225,11 +234,15 @@ private fun TeamSplitContent(
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
+            }
         } else {
             // ---- Result: one colored card per team ----
-            LazyColumn(
+            // Teams side by side on landscape / tablets, stacked on phones.
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 280.dp),
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp, end = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 itemsIndexed(teams) { index, team ->
@@ -258,7 +271,7 @@ private fun TeamSplitContent(
 
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .centeredMaxWidth()
                     .padding(bottom = 24.dp, end = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {

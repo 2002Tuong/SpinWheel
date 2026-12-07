@@ -1,6 +1,8 @@
  package com.example.roulette.screen.preview
 
- import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.widthIn
+import com.example.ui.component.AdaptiveWheelLayout
+import androidx.compose.foundation.layout.Arrangement
  import androidx.compose.foundation.layout.Column
  import androidx.compose.foundation.layout.Row
  import androidx.compose.foundation.layout.Spacer
@@ -57,7 +59,9 @@ private fun PreviewContent(
 ) {
 
     Column(
-        modifier = modifier.padding(horizontal = 12.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 12.dp),
         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
     ) {
         NavigationTopBarTitle(
@@ -68,35 +72,36 @@ private fun PreviewContent(
             Text(stringResource(R.string.preview))
         }
 
-        Spacer(modifier = Modifier.height(30.dp))
-
         val spinWheelState = rememberSpinWheelState(roulette.options.sumOf { it.quantity })
-        SpinWheel(
-            spinWheelState,
-            roulette,
-            modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(30.dp))
-
-        Spacer(modifier = Modifier.height(30.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            SWDeniedButton(
-                onClick = onNavigationBack,
-                modifier = Modifier.weight(0.8f)
-            ) {
-                Text(stringResource(R.string.edit),
-                    style = MaterialTheme.typography.bodySmall)
-            }
-            SWButton(
-                onClick = onSaveRoulette,
-                modifier = Modifier.weight(0.8f)
-            ) {
-                Text(stringResource(R.string.save_and_spin),
-                    style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
+        AdaptiveWheelLayout(
+            modifier = Modifier.weight(1f),
+            header = {
+                Text(roulette.name, style = MaterialTheme.typography.titleLarge)
+            },
+            wheel = { wheelModifier -> SpinWheel(spinWheelState, roulette, modifier = wheelModifier) },
+            controls = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .widthIn(max = 480.dp)
+                        .padding(bottom = 16.dp, end = 4.dp)
+                ) {
+                    SWDeniedButton(
+                        onClick = onNavigationBack,
+                        modifier = Modifier.weight(0.8f)
+                    ) {
+                        Text(stringResource(R.string.edit))
+                    }
+                    SWButton(
+                        onClick = onSaveRoulette,
+                        modifier = Modifier.weight(0.8f)
+                    ) {
+                        Text(stringResource(R.string.save_and_spin))
+                    }
+                }
+            },
+        )
     }
 }
 

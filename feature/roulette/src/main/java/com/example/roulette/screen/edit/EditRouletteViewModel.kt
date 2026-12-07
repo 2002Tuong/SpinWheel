@@ -73,7 +73,7 @@ class EditRouletteViewModel @Inject constructor(
     fun addOption(option: String, color: Long) {
         try {
             if(_uiState.value.options.size == Constants.MAXIMUM_OPTION)  {
-                throw QuantityException("Had reach limit")
+                throw QuantityException("You can add up to ${Constants.MAXIMUM_OPTION} options")
             }
         } catch (e: QuantityException) {
             _uiState.update { it.copy(quantityErrorMessage = e.message) }
@@ -82,7 +82,7 @@ class EditRouletteViewModel @Inject constructor(
 
         try {
             if (color == 0L) {
-                throw Exception("Please select color")
+                throw Exception("Please pick a color")
             }
         } catch (e: Exception) {
             _uiState.update { it.copy(quantityErrorMessage = e.message) }

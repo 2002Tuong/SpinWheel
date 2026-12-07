@@ -37,7 +37,7 @@ class DareScreenViewModel @Inject constructor(
 
     fun flip(index: Int) {
         if (_uiState.value.numberQuestionFlipped == quantityFlipped) {
-            _uiState.update { it.copy(error = "You have exceeded the number of boxes allowed") }
+            _uiState.update { it.copy(error = "You've already opened all your boxes") }
             return
         }
         _uiState.update { it.copy(numberQuestionFlipped = it.numberQuestionFlipped + 1) }

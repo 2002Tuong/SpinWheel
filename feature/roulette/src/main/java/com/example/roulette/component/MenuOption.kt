@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.example.roulette.R
+import androidx.compose.ui.res.stringResource
 import com.example.ui.utils.clickableWithNoEffect
 import com.example.designsystem.component.cartoonCard
 
@@ -61,7 +62,7 @@ fun MenuOption(
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.error) {
                 Option(
                     iconRes = R.drawable.icon_delete,
-                    option = "Remove",
+                    option = stringResource(R.string.remove_action),
                     onClick = {
                         removeSpinWheel()
                         onClose()

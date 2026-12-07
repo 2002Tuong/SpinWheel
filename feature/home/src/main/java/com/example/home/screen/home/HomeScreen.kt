@@ -1,6 +1,8 @@
 package com.example.home.screen.home
 
 
+import com.example.designsystem.component.centeredMaxWidth
+import com.example.designsystem.component.AdaptiveDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,8 +74,11 @@ private fun HomeScreenContent(
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = modifier.fillMaxSize(),
+        // 2 columns on phones, 3-6 on landscape / foldables / tablets.
+        columns = GridCells.Adaptive(minSize = 165.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .centeredMaxWidth(AdaptiveDefaults.GridMaxWidth),
         contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp, start = 4.dp, end = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -99,7 +104,7 @@ private fun HomeScreenContent(
                                         if (uiState.shouldPlayAudio) com.example.designsystem.R.drawable.volume_up
                                         else com.example.designsystem.R.drawable.volume_off
                                     ),
-                                    contentDescription = "Music",
+                                    contentDescription = stringResource(R.string.music_toggle),
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
