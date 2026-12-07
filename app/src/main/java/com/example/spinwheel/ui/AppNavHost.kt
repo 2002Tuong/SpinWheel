@@ -1,5 +1,6 @@
 package com.example.spinwheel.ui
 
+import com.example.party.navigation.partyGraph
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -109,5 +110,7 @@ fun AppNavHost(
                 onBackClick = appNavigation::navigateBack
             )
         }
+
+        partyGraph(navigateBack = appNavigation::navigateBack)
     }
 }

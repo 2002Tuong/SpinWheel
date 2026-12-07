@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two speech bubbles: "?" (truth) and "!" (dare) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="230dp" android:height="200dp"
+    android:viewportWidth="230" android:viewportHeight="200">
+    <path android:fillColor="#FFF6E9" android:pathData="M0,0h230v200h-230z"/>
+    <path android:fillColor="#7CC8FF" android:strokeColor="#3B2F4A" android:strokeWidth="5"
+        android:pathData="M30,40 h90 a20,20 0 0 1 20,20 v50 a20,20 0 0 1 -20,20 h-50 l-25,22 v-22 h-15 a20,20 0 0 1 -20,-20 v-50 a20,20 0 0 1 20,-20z"/>
+    <path android:fillColor="#3B2F4A"
+        android:pathData="M63,72 a17,17 0 1 1 26,14 c-6,4 -8,6 -8,12 h-10 c0,-10 3,-14 10,-19 a8,8 0 1 0 -12,-7z M71,104 h10 v10 h-10z"/>
+    <path android:fillColor="#FFA97A" android:strokeColor="#3B2F4A" android:strokeWidth="5"
+        android:pathData="M115,80 h70 a20,20 0 0 1 20,20 v45 a20,20 0 0 1 -20,20 h-10 v20 l-22,-20 h-38 a20,20 0 0 1 -20,-20 v-45 a20,20 0 0 1 20,-20z"/>
+    <path android:fillColor="#3B2F4A"
+        android:pathData="M144,95 h12 l-2,38 h-8z M144,140 h12 v12 h-12z"/>
+</vector>

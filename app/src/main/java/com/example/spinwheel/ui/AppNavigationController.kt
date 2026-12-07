@@ -1,5 +1,7 @@
 package com.example.spinwheel.ui
 
+import com.example.party.navigation.DefaultPartyNavigation
+import com.example.party.navigation.PartyNavigation
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -23,7 +25,8 @@ class AppNavigationController(
 ):
     HomeNavigation by DefaultHomeNavigation(navController),
     RouletteNavigation by DefaultRouletteNavigation(navController),
-    TouchNavigation by DefaultTouchNavigation(navController) {
+    TouchNavigation by DefaultTouchNavigation(navController),
+    PartyNavigation by DefaultPartyNavigation(navController) {
     fun navigateBack() {
         if (navController.previousBackStackEntry == null) {
             return
@@ -38,6 +41,9 @@ class AppNavigationController(
     fun navigateToGame(game: GameType) {
         when(game.gameType) {
             Game.Roulette -> navigationToListRoulette()
+            Game.TruthOrDare -> navigateToTruthOrDare()
+            Game.TeamSplit -> navigateToTeamSplit()
+            Game.DiceCoin -> navigateToDiceCoin()
             else -> navigateToTouchProcess(game.gameType)
         }
     }

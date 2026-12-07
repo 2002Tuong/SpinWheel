@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Truth or Dare -->
+    <string name="truth_or_dare">Truth or Dare</string>
+    <string name="truth_or_dare_hint">Pass the phone around. On your turn, choose!</string>
+    <string name="truth_or_dare_empty">Pick Truth or Dare to get your challenge</string>
+    <string name="truth">Truth</string>
+    <string name="dare">Dare</string>
+
+    <!-- Team split -->
+    <string name="team_split">Team Split</string>
+    <string name="player_name_hint">Player name</string>
+    <string name="players_count">Players (%d)</string>
+    <string name="no_players_yet">Add players to get started</string>
+    <string name="number_of_teams">Number of teams</string>
+    <string name="split_teams">Split teams!</string>
+    <string name="need_more_players">Need at least %d players</string>
+    <string name="team_number">Team %d</string>
+    <string name="edit_players">Edit players</string>
+    <string name="reshuffle">Shuffle again</string>
+
+    <!-- Dice & coin -->
+    <string name="dice_and_coin">Dice &amp; Coin</string>
+    <string name="dice">Dice</string>
+    <string name="coin">Coin</string>
+    <string name="number_of_dice">Dice</string>
+    <string name="dice_total">Total: %d</string>
+    <string name="roll">Roll</string>
+    <string name="flip">Flip</string>
+    <string name="heads">Heads</string>
+    <string name="tails">Tails</string>
+    <string name="heads_short">H</string>
+    <string name="tails_short">T</string>
+    <string name="tap_to_flip">Tap the coin to flip</string>
+    <string name="coin_score">Heads %1$d · Tails %2$d</string>
+</resources>

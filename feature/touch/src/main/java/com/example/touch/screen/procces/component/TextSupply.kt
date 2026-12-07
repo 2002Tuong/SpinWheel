@@ -15,6 +15,8 @@ internal fun title(
     Game.ChooseNumber -> stringResource(R.string.choose_number)
     Game.Ranking -> stringResource(R.string.ranking)
     Game.Homograft -> stringResource(R.string.homograft)
+    // Not touch games: never shown on this screen
+    Game.TruthOrDare, Game.TeamSplit, Game.DiceCoin -> ""
 }
 
 
@@ -26,4 +28,5 @@ internal fun instruction(
     Game.ChooseNumber -> stringResource(R.string.instruction_choose_number)
     Game.Ranking -> stringResource(R.string.instruction_ranking)
     Game.Homograft -> stringResource(R.string.instruction_homo_graft)
+    Game.TruthOrDare, Game.TeamSplit, Game.DiceCoin -> ""
 }
