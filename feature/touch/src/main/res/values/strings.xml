@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="instruction_ranking">Touch the screen. The spinning wheel will rank the position for you</string>
-    <string name="instruction_choose_number">Touch the screen to choose one number</string>
-    <string name="instruction_homo_graft">Select the team number you want and touch the screen</string>
+    <string name="instruction_ranking">Everyone place one finger on the screen and hold still. We\'ll rank you!</string>
+    <string name="instruction_choose_number">Choose how many winners, then everyone place one finger on the screen and hold still</string>
+    <string name="instruction_homo_graft">Choose the number of teams, then everyone place one finger on the screen and hold still</string>
     <string name="ranking">Ranking</string>
-    <string name="choose_number">Choose Number</string>
-    <string name="homograft">Homograft</string>
+    <string name="choose_number">Pick Winners</string>
+    <string name="homograft">Team Up</string>
     <string name="result">Result</string>
     <string name="dare">Dare</string>
     <string name="try_again">Try Again</string>

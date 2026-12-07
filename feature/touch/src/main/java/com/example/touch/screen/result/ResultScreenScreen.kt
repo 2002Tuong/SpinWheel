@@ -1,5 +1,8 @@
 package com.example.touch.screen.result
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.layout.ContentScale
+import com.example.designsystem.component.centeredMaxWidth
 import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -67,6 +70,8 @@ private fun ResultScreenContent(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .centeredMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         NavigationTopBarTitle(
             navigationButton = {
@@ -99,7 +104,10 @@ private fun ResultScreenContent(
             Image(
                 bitmap = uiState.image,
                 contentDescription = null,
+                // Shrinks to fit so the buttons below always stay on screen (landscape, small phones).
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
+                    .weight(1f, fill = false)
                     .padding(start = 20.dp, end = 24.dp, top = 20.dp)
                     .cartoonCard(
                         color = MaterialTheme.colorScheme.surface,
@@ -116,8 +124,8 @@ private fun ResultScreenContent(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .fillMaxSize()
-                .padding(start = 20.dp, end = 20.dp)
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 24.dp)
         ) {
             SWDeniedButton(
                 onClick = tryAgain,

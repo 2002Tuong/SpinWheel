@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +31,7 @@ import com.example.roulette.R
 import com.example.ui.component.CongratulationAnimation
 import com.example.ui.component.NavigationBackButtonWithNoEffect
 import com.example.ui.component.NavigationTopBarTitle
+import com.example.ui.component.AdaptiveWheelLayout
 import com.example.ui.component.SpinWheel
 import com.example.ui.component.pieceCount
 import com.example.ui.component.rememberSpinWheelState
@@ -65,7 +67,9 @@ private fun SpinRouletteContent(
 ) {
     Box {
         Column(
-            modifier = modifier.padding(horizontal = 14.dp),
+            modifier = modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
@@ -75,14 +79,6 @@ private fun SpinRouletteContent(
                 Text(stringResource(R.string.roulette))
             }
             uiState.roulette?.let {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    it.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(modifier = Modifier.height(28.dp))
-
                 // Must be the number of pieces, not options: an option with quantity 3
                 // occupies 3 pieces. Using options.size made the result land on the wrong piece.
                 val spinState = rememberSpinWheelState(
@@ -90,35 +86,42 @@ private fun SpinRouletteContent(
                     onFinished = onSpinEnd
                 )
                 val scope = rememberCoroutineScope()
-                SpinWheel(
-                    spinState,
-                    roulette = it,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .padding(horizontal = 20.dp)
-                )
 
-                Spacer(modifier = Modifier.height(40.dp))
-
-                SWButton(
-                    onClick = {
-                        if (spinState.isSpinning) return@SWButton
-                        scope.launch {
-                            onSpinStart()
-                            spinState.spin()
+                AdaptiveWheelLayout(
+                    modifier = Modifier.weight(1f),
+                    header = {
+                        Text(
+                            it.name,
+                            style = MaterialTheme.typography.titleLarge,
+                            textAlign = TextAlign.Center,
+                        )
+                    },
+                    wheel = { wheelModifier ->
+                        SpinWheel(spinState, roulette = it, modifier = wheelModifier)
+                    },
+                    controls = {
+                        SWButton(
+                            onClick = {
+                                if (spinState.isSpinning) return@SWButton
+                                scope.launch {
+                                    onSpinStart()
+                                    spinState.spin()
+                                }
+                            },
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxWidth(0.7f)
+                                .widthIn(max = 360.dp)
+                                .padding(bottom = 16.dp)
+                                .height(64.dp)
+                        ) {
+                            Text(
+                                stringResource(R.string.spin).uppercase() + "!",
+                                style = MaterialTheme.typography.headlineSmall
+                            )
                         }
                     },
-                    shape = CircleShape,
-                    modifier = Modifier
-                        .fillMaxWidth(0.7f)
-                        .height(64.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.spin).uppercase() + "!",
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                }
+                )
 
                 if (uiState.showResult) {
                     if (uiState.roulette.options.size > 2) {
@@ -131,7 +134,7 @@ private fun SpinRouletteContent(
                             onCancelClick = onCloseResultDialog,
                             messageContent = {
                                 Text(
-                                    "We have a winner",
+                                    stringResource(R.string.we_have_a_winner),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
@@ -150,7 +153,7 @@ private fun SpinRouletteContent(
                             onOkClick = onCloseResultDialog,
                             messageContent = {
                                 Text(
-                                    "We have a winner",
+                                    stringResource(R.string.we_have_a_winner),
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))

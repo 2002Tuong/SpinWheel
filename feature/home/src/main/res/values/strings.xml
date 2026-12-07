@@ -2,14 +2,15 @@
 <resources>
     <string name="app_name">Spin Wheel</string>
     <string name="roulette">Roulette</string>
-    <string name="roulette_description">A wheel spinner for a random picker</string>
-    <string name="choose_number">Choose Number</string>
-    <string name="choose_number_description">Choose random number</string>
+    <string name="roulette_description">Spin the wheel to pick at random</string>
+    <string name="choose_number">Pick Winners</string>
+    <string name="choose_number_description">Fingers on the screen, luck picks the winners</string>
     <string name="ranking">Ranking</string>
-    <string name="ranking_description">Random player rating</string>
-    <string name="homograft">Homograft</string>
-    <string name="homograft_description">Dive into random team</string>
-    <string name="setting">Setting</string>
+    <string name="ranking_description">Find out who comes first, second and third</string>
+    <string name="homograft">Team Up</string>
+    <string name="homograft_description">Fingers on the screen, get split into teams</string>
+    <string name="setting">Settings</string>
+    <string name="music_toggle">Background music</string>
     <string name="music">Music</string>
     <string name="save">Save</string>
     <string name="app_store_link">https://play.google.com/store/apps/details?id=com.randomapp.spinwheel.randomselection&amp;hl=en</string>

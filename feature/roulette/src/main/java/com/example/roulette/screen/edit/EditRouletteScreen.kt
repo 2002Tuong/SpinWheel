@@ -1,5 +1,6 @@
 package com.example.roulette.screen.edit
 
+import com.example.designsystem.component.centeredMaxWidth
 import com.example.utils.chooseTextColor
 import com.example.designsystem.theme.cartoonInk
 import androidx.compose.ui.draw.clip
@@ -131,6 +132,7 @@ fun EditRouletteContent(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .centeredMaxWidth()
             .padding(horizontal = 12.dp)
             .clickable(
                 onClick = { focusManager.clearFocus() },

@@ -1,5 +1,6 @@
 package com.example.home.screen.setting
 
+import com.example.designsystem.component.centeredMaxWidth
 import android.app.Activity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -53,6 +54,7 @@ private fun SettingContent(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .centeredMaxWidth()
             .padding(16.dp)
     ) {
         NavigationTopBarTitle(

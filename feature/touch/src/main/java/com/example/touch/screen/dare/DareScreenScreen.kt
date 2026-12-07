@@ -72,7 +72,7 @@ private fun DareScreenContent(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
         )
         LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
+            columns = GridCells.Adaptive(minSize = 104.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
             contentPadding = PaddingValues(16.dp)

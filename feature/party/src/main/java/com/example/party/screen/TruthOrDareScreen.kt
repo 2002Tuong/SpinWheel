@@ -1,5 +1,12 @@
 package com.example.party.screen
 
+import com.example.designsystem.component.isWideLayout
+import com.example.designsystem.component.centeredMaxWidth
+import com.example.designsystem.component.AdaptiveDefaults
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -77,6 +84,7 @@ private fun TruthOrDareContent(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .centeredMaxWidth(AdaptiveDefaults.GridMaxWidth)
             .padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -85,50 +93,94 @@ private fun TruthOrDareContent(
             titleContent = { Text(stringResource(R.string.truth_or_dare)) },
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            stringResource(R.string.truth_or_dare_hint),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-
-        QuestionCard(
-            kind = kind,
-            question = question,
-            drawCount = drawCount,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(end = 4.dp)
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 24.dp, end = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            CartoonButton(
-                onClick = { onPick(TruthOrDareKind.Truth) },
-                color = cartoonSky,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(64.dp),
-            ) {
-                Text(stringResource(R.string.truth), style = MaterialTheme.typography.headlineSmall)
-            }
-            CartoonButton(
-                onClick = { onPick(TruthOrDareKind.Dare) },
-                color = cartoonPeach,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(64.dp),
-            ) {
-                Text(stringResource(R.string.dare), style = MaterialTheme.typography.headlineSmall)
+        BoxWithConstraints(modifier = Modifier.weight(1f)) {
+            if (isWideLayout) {
+                // Landscape / tablet: card on the left, hint + buttons on the right.
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
+                    QuestionCard(
+                        kind = kind,
+                        question = question,
+                        drawCount = drawCount,
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .fillMaxHeight()
+                            .padding(top = 8.dp, end = 4.dp)
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Hint()
+                        PickButton(TruthOrDareKind.Truth, onPick, Modifier.fillMaxWidth())
+                        PickButton(TruthOrDareKind.Dare, onPick, Modifier.fillMaxWidth())
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .centeredMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Hint()
+                    Spacer(modifier = Modifier.height(24.dp))
+                    QuestionCard(
+                        kind = kind,
+                        question = question,
+                        drawCount = drawCount,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(end = 4.dp)
+                    )
+                    Spacer(modifier = Modifier.height(28.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 24.dp, end = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        PickButton(TruthOrDareKind.Truth, onPick, Modifier.weight(1f))
+                        PickButton(TruthOrDareKind.Dare, onPick, Modifier.weight(1f))
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun Hint() {
+    Text(
+        stringResource(R.string.truth_or_dare_hint),
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun PickButton(
+    kind: TruthOrDareKind,
+    onPick: (TruthOrDareKind) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CartoonButton(
+        onClick = { onPick(kind) },
+        color = if (kind == TruthOrDareKind.Truth) cartoonSky else cartoonPeach,
+        modifier = modifier.height(64.dp),
+    ) {
+        Text(
+            stringResource(if (kind == TruthOrDareKind.Truth) R.string.truth else R.string.dare),
+            style = MaterialTheme.typography.headlineSmall,
+        )
     }
 }
 
@@ -174,7 +226,9 @@ private fun QuestionCard(
         },
     ) {
         Column(
-            modifier = Modifier.padding(28.dp),
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(

@@ -56,6 +56,7 @@ fun SWConfirmDialog(
         Box(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
+                .widthIn(max = 520.dp)
                 .cartoonCard(
                     color = MaterialTheme.colorScheme.surface,
                     shape = MaterialTheme.shapes.extraLarge,
@@ -121,6 +122,7 @@ fun SWAlertDialog(
         Box(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
+                .widthIn(max = 520.dp)
                 .cartoonCard(
                     color = MaterialTheme.colorScheme.surface,
                     shape = MaterialTheme.shapes.extraLarge,

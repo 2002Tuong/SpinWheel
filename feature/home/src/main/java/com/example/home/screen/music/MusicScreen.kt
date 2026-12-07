@@ -1,5 +1,6 @@
 package com.example.home.screen.music
 
+import com.example.designsystem.component.centeredMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,6 +56,7 @@ private fun MusicContent(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .centeredMaxWidth()
             .padding(16.dp)
     ) {
         NavigationTopBarTitle(

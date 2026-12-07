@@ -52,7 +52,7 @@ class Ranking : FingerPointHandler<List<FingerTouchPoint>> {
         currentColor = try {
             pickerColor.filter { !pickedColor.contains(it) }.random()
         } catch (e: NoSuchElementException) {
-            throw Exception("Had reached limit")
+            throw Exception("Too many players! The maximum is ${pickerColor.size}")
         }
         pickedColor.add(currentColor!!)
         return currentColor!!
@@ -112,7 +112,7 @@ class ChooseNumber : FingerPointHandler<List<FingerTouchPoint>> {
         currentColor = try {
             pickerColor.filter { !pickedColor.contains(it) }.random()
         } catch (e: NoSuchElementException) {
-            throw Exception("Reach limit exception")
+            throw Exception("Too many players! The maximum is ${pickerColor.size}")
         }
         pickedColor.add(currentColor!!)
         return currentColor!!
@@ -171,7 +171,7 @@ class HomoGraft : FingerPointHandler<Map<List<FingerTouchPoint>, Color>> {
         param: Int
     ): Map<List<FingerTouchPoint>, Color> {
         if (finger.size < param) {
-            throw Exception("Please input more than or equal to $param")
+            throw Exception("Need at least $param players for $param teams")
         }
         val res = MutableList(param) { mutableListOf<FingerTouchPoint>() }
         finger.forEach {

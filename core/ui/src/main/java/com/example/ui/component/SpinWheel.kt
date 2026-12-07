@@ -313,9 +313,12 @@ private enum class SpinState {
 }
 
 private fun fontSliceTextSize(size: Size): TextUnit {
+    // Size is in px; scale labels up on big wheels (tablets, landscape) so they stay readable.
     return when {
         size.width < 500 -> 10.sp
-        else -> 14.sp
+        size.width < 1000 -> 14.sp
+        size.width < 1400 -> 18.sp
+        else -> 22.sp
     }
 }
 private fun offSetDOF(angleRadian: Double ): Float {

@@ -1,7 +1,11 @@
 package com.example.roulette.screen.dashboard
 
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import com.example.designsystem.component.centeredMaxWidth
+import com.example.designsystem.component.AdaptiveDefaults
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import com.example.designsystem.component.CartoonButton
@@ -103,6 +107,8 @@ private fun ListRouletteContent(
 ) {
     Column(
         modifier = modifier
+            .fillMaxSize()
+            .centeredMaxWidth(AdaptiveDefaults.GridMaxWidth)
             .padding(horizontal = 13.dp)
     ) {
         NavigationTopBarTitle(
@@ -121,11 +127,14 @@ private fun ListRouletteContent(
         } else {
             Spacer(modifier = Modifier.height(24.dp))
             var offset by remember { mutableStateOf(IntOffset.Zero) }
-            LazyColumn(
+            // One column on phones, two or more side by side on wide screens.
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 340.dp),
                 modifier = Modifier
                     .weight(1f)
                     .padding(bottom = 8.dp),
                 contentPadding = PaddingValues(end = 6.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 itemsIndexed(roulettes, key = { _, item -> item.id }) { index, it ->
@@ -152,8 +161,8 @@ private fun ListRouletteContent(
         SWOutlinedButton(
             onClick = navigateToAddRoulette,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 10.dp)) {
+                .centeredMaxWidth()
+                .padding(bottom = 10.dp, end = 4.dp)) {
             Text(stringResource(R.string.add_roulette))
         }
     }
