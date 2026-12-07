@@ -86,6 +86,28 @@ val red_900 = Color(0xFF2e0202)
 val black = Color(0xFF000000)
 val white = Color(0xFFFFFFFF)
 
+//Cartoon palette (Phase 2 redesign)
+val cartoonInk = Color(0xFF3B2F4A)          // outlines, text, hard shadows
+val cartoonCream = Color(0xFFFFF6E9)        // app background
+val cartoonCreamDot = Color(0xFFFFE9CC)     // background pattern
+val cartoonPink = Color(0xFFFF7AA8)         // primary
+val cartoonPinkLight = Color(0xFFFFD3E2)
+val cartoonSky = Color(0xFF7CC8FF)          // secondary
+val cartoonSkyLight = Color(0xFFD6EEFF)
+val cartoonSun = Color(0xFFFFD45C)          // tertiary
+val cartoonSunLight = Color(0xFFFFF0C2)
+val cartoonMint = Color(0xFF7EE0B5)
+val cartoonMintLight = Color(0xFFD5F7E8)
+val cartoonLavender = Color(0xFFB9A6FF)
+val cartoonLavenderLight = Color(0xFFE8E1FF)
+val cartoonPeach = Color(0xFFFFA97A)
+val cartoonRed = Color(0xFFFF5E6C)
+
+/** Card colors cycled on lists of games / roulettes. */
+val cartoonCardColors = listOf(
+    cartoonPink, cartoonSky, cartoonSun, cartoonMint, cartoonLavender, cartoonPeach
+)
+
 //Semantic colors
 val slateBlue = Color(0xFF545a92)
 val lightLavender = Color(0xFFe0e0ff)

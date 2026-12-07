@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.SWSelectQuantityDropDown
+import com.example.designsystem.component.cartoonCard
 import com.example.touch.screen.procces.component.instruction
 import com.example.touch.screen.procces.component.title
 import com.example.ui.component.CongratulationAnimation
@@ -91,7 +92,6 @@ fun TouchProcessContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(color = Color.White)
 
     ) {
         NavigationTopBarTitle(
@@ -132,7 +132,11 @@ fun TouchProcessContent(
         Box(
             modifier = Modifier
                 .weight(1f)
-                .background(Color.Transparent)
+                .padding(start = 12.dp, end = 16.dp, bottom = 16.dp)
+                .cartoonCard(
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.extraLarge,
+                )
                 .multipleTouchHandle(
                     enable = !uiState.processDone,
                     fingerTouchState = fingerTouchState,

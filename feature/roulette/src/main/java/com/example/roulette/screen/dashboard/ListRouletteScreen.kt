@@ -1,5 +1,13 @@
 package com.example.roulette.screen.dashboard
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import com.example.designsystem.component.CartoonButton
+import com.example.designsystem.component.CartoonIconButton
+import com.example.designsystem.component.CartoonSurface
+import com.example.designsystem.theme.cartoonCardColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -111,17 +119,19 @@ private fun ListRouletteContent(
                 modifier = Modifier.weight(1f)
             )
         } else {
-            Spacer(modifier = Modifier.height(50.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             var offset by remember { mutableStateOf(IntOffset.Zero) }
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
                     .padding(bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(28.dp),
+                contentPadding = PaddingValues(end = 6.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                items(roulettes) {
+                itemsIndexed(roulettes, key = { _, item -> item.id }) { index, it ->
                     RouletteItem(
                         roulette = it,
+                        color = cartoonCardColors[index % cartoonCardColors.size],
                         setPosition = {offset = it},
                         openMenu = {
                             selectItem(it.id)
@@ -144,7 +154,7 @@ private fun ListRouletteContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 10.dp)) {
-            Text("Add Roulette")
+            Text(stringResource(R.string.add_roulette))
         }
     }
 }
@@ -169,6 +179,7 @@ private fun EmptyListRoulette(
 @Composable
 private fun RouletteItem(
     roulette: Roulette,
+    color: Color,
     setPosition: (IntOffset) -> Unit,
     openMenu: () -> Unit,
     navigateToSpinRoulette: (Int) -> Unit,
@@ -176,17 +187,16 @@ private fun RouletteItem(
     modifier: Modifier = Modifier
 ) {
     var offset by remember { mutableStateOf(IntOffset.Zero) }
+    CartoonSurface(
+        onClick = { navigateToSpinRoulette(roulette.id) },
+        modifier = modifier.fillMaxWidth(),
+        color = color,
+        shape = MaterialTheme.shapes.extraLarge,
+    ) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(
-                onClick = { navigateToSpinRoulette(roulette.id) },
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            )
-            .padding(start = 20.dp, top = 5.dp, bottom = 5.dp, end = 8.dp),
+            .padding(start = 20.dp, top = 14.dp, bottom = 14.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
@@ -195,29 +205,32 @@ private fun RouletteItem(
         ) {
             Text(
                 text = roulette.name,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier
-                    .height(30.dp)
-            ) {
-                SWDeniedButton(
-                    onClick = {navigateToEditRoulette(roulette.id)},
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.medium)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = pluralStringResource(R.plurals.option_count, roulette.options.size, roulette.options.size),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CartoonButton(
+                    onClick = { navigateToEditRoulette(roulette.id) },
+                    color = MaterialTheme.colorScheme.surface,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    modifier = Modifier.height(40.dp),
                 ) {
-                    Text(text = "Edit", style = MaterialTheme.typography.bodySmall)
+                    Text(text = stringResource(R.string.edit), style = MaterialTheme.typography.titleSmall)
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
-                val density = LocalDensity.current
-                SWIconButton(
+                Spacer(modifier = Modifier.width(12.dp))
+                CartoonIconButton(
                     onClick = {
                         setPosition(offset)
                         openMenu() },
+                    size = 40.dp,
                     modifier = Modifier.onGloballyPositioned {
                         val position = it.positionInWindow()
                         offset = IntOffset(position.x.toInt(), position.y.toInt())
@@ -227,8 +240,6 @@ private fun RouletteItem(
                         contentDescription = null)
                 }
             }
-
-
         }
         Spacer(modifier = Modifier.width(10.dp))
         val spinWheelState = rememberSpinWheelState(roulette.options.sumOf { it.quantity })
@@ -237,5 +248,6 @@ private fun RouletteItem(
             roulette = roulette,
             modifier = Modifier.weight(1f)
         )
+    }
     }
 }

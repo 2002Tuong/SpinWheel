@@ -20,6 +20,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.designsystem.component.cartoonBackground
+import com.example.designsystem.component.cartoonCard
 import com.example.designsystem.theme.SpinWheelTheme
 import com.example.spinwheel.R
 
@@ -47,7 +49,7 @@ fun SplashContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White),
+            .cartoonBackground(),
         contentAlignment = Alignment.Center
     ) {
 
@@ -55,14 +57,20 @@ fun SplashContent(
             painter = painterResource(R.drawable.app_icon),
             contentDescription = null,
             modifier = Modifier
-                .size(100.dp)
-                .clip(MaterialTheme.shapes.medium)
+                .size(120.dp)
+                .cartoonCard(
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.extraLarge,
+                    shadowOffset = 6.dp,
+                )
         )
 
         LinearProgressIndicator(
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 10.dp)
+                .padding(bottom = 48.dp)
         )
     }
 }

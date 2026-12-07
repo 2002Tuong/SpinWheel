@@ -2,6 +2,7 @@ package com.example.designsystem.component
 
 import android.widget.Space
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -52,12 +53,14 @@ fun SWConfirmDialog(
             usePlatformDefaultWidth = false
         )
     ) {
-        Card(
-            modifier = Modifier,
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            )
+        Box(
+            modifier = Modifier
+                .padding(horizontal = 24.dp)
+                .cartoonCard(
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.extraLarge,
+                    shadowOffset = 6.dp,
+                )
         )  {
             Column(
                 modifier = Modifier
@@ -76,7 +79,7 @@ fun SWConfirmDialog(
                         onClick = onCancelClick,
                         modifier = Modifier.weight(0.8f)
                     ) {
-                        ProvideTextStyle(MaterialTheme.typography.bodySmall) {
+                        ProvideTextStyle(MaterialTheme.typography.titleSmall) {
                             cancelText()
                         }
                     }
@@ -84,7 +87,7 @@ fun SWConfirmDialog(
                     SWButton(
                         onClick = onOkClick,
                         modifier = Modifier.weight(0.8f)) {
-                        ProvideTextStyle(MaterialTheme.typography.bodySmall) {
+                        ProvideTextStyle(MaterialTheme.typography.titleSmall) {
                             confirmText()
                         }
                     }
@@ -115,12 +118,14 @@ fun SWAlertDialog(
             usePlatformDefaultWidth = false
         )
     ) {
-        Card(
-            modifier = Modifier,
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            )
+        Box(
+            modifier = Modifier
+                .padding(horizontal = 24.dp)
+                .cartoonCard(
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.extraLarge,
+                    shadowOffset = 6.dp,
+                )
         )  {
             Column(
                 modifier = Modifier
@@ -134,7 +139,7 @@ fun SWAlertDialog(
                 SWButton(
                     onClick = onOkClick,
                     modifier = Modifier) {
-                    ProvideTextStyle(MaterialTheme.typography.bodySmall) {
+                    ProvideTextStyle(MaterialTheme.typography.titleSmall) {
                         confirmText()
                     }
                 }

@@ -1,6 +1,7 @@
 package com.example.roulette.screen.spin
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -16,6 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -73,7 +75,13 @@ private fun SpinRouletteContent(
                 Text(stringResource(R.string.roulette))
             }
             uiState.roulette?.let {
-                Spacer(modifier = Modifier.height(40.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    it.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(28.dp))
 
                 // Must be the number of pieces, not options: an option with quantity 3
                 // occupies 3 pieces. Using options.size made the result land on the wrong piece.
@@ -93,14 +101,23 @@ private fun SpinRouletteContent(
 
                 Spacer(modifier = Modifier.height(40.dp))
 
-                SWButton(onClick = {
-                    if (spinState.isSpinning) return@SWButton
-                    scope.launch {
-                        onSpinStart()
-                        spinState.spin()
-                    }
-                }) {
-                    Text(stringResource(R.string.spin))
+                SWButton(
+                    onClick = {
+                        if (spinState.isSpinning) return@SWButton
+                        scope.launch {
+                            onSpinStart()
+                            spinState.spin()
+                        }
+                    },
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .fillMaxWidth(0.7f)
+                        .height(64.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.spin).uppercase() + "!",
+                        style = MaterialTheme.typography.headlineSmall
+                    )
                 }
 
                 if (uiState.showResult) {

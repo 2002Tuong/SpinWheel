@@ -12,7 +12,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.designsystem.component.cartoonBackground
 import com.example.designsystem.theme.SpinWheelTheme
 import com.example.spinwheel.ui.AppNavHost
 import dagger.hilt.android.AndroidEntryPoint
@@ -29,7 +31,12 @@ class MainActivity : ComponentActivity() {
         setContent {
 
             SpinWheelTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Scaffold(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .cartoonBackground(),
+                    containerColor = Color.Transparent,
+                ) { innerPadding ->
                     AppNavHost(
                         modifier = Modifier.padding(innerPadding)
                     )

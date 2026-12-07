@@ -33,6 +33,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.example.roulette.R
 import com.example.ui.utils.clickableWithNoEffect
+import com.example.designsystem.component.cartoonCard
 
 @Composable
 fun MenuOption(
@@ -49,12 +50,15 @@ fun MenuOption(
     ) {
         Box(
             modifier = modifier
-                .clip(MaterialTheme.shapes.small)
-                .background(Color.White)
-                .padding(8.dp),
+                .cartoonCard(
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.medium,
+                    shadowOffset = 3.dp,
+                )
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center
         ) {
-            CompositionLocalProvider(LocalContentColor provides Color.Red) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.error) {
                 Option(
                     iconRes = R.drawable.icon_delete,
                     option = "Remove",

@@ -4,12 +4,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOutQuad
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -21,17 +19,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -42,11 +37,17 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.designsystem.theme.SpinWheelTheme
-import com.example.designsystem.theme.orange_300
 import com.example.model.Option
 import com.example.model.Roulette
-import com.example.ui.R
 import com.example.utils.chooseTextColor
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import com.example.designsystem.theme.cartoonInk
+import com.example.designsystem.theme.cartoonPink
+import com.example.designsystem.theme.cartoonRed
+import com.example.designsystem.theme.cartoonSunLight
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.tan
@@ -59,7 +60,6 @@ private fun SpinWheelContent(
 ) {
     val textMeasurer = rememberTextMeasurer()
     val textStyle = MaterialTheme.typography.bodySmall
-    val backgroundColor = MaterialTheme.colorScheme.background
 
     // Expand options by quantity once per roulette instead of on every draw.
     val slices = remember(roulette.options) { roulette.toSlices() }
@@ -73,8 +73,11 @@ private fun SpinWheelContent(
             val sliceTextStyle = textStyle.copy(fontSize = fontSize)
             val textHeight = sliceTextStyle.lineHeight.toPx()
             val sweepAngleRadian = anglePerSlice * PI / 180
-            val moveOffsetAlongXAxis =
-                (textHeight / (2.0f * tan(sweepAngleRadian / 2)) + offSetDOF(sweepAngleRadian)).toFloat()
+            // Keep labels clear of the pointer hub drawn in the middle of the wheel.
+            val moveOffsetAlongXAxis = maxOf(
+                (textHeight / (2.0f * tan(sweepAngleRadian / 2)) + offSetDOF(sweepAngleRadian)).toFloat(),
+                26.dp.toPx()
+            )
             val maxTextWidth = (size.width / 2 - moveOffsetAlongXAxis).toInt().coerceAtLeast(0)
             val layouts = slices.map { slice ->
                 textMeasurer.measure(
@@ -86,8 +89,13 @@ private fun SpinWheelContent(
                 )
             }
 
+            val rimWidth = 8.dp.toPx()
+            val separatorWidth = 2.dp.toPx()
+            val radius = size.minDimension / 2
+            val studRadius = 3.dp.toPx()
+            val studCount = 16
+
             onDrawBehind {
-                drawCircle(color = backgroundColor, style = Stroke(width = 20f))
                 slices.forEachIndexed { index, slice ->
                     drawSpinWheelSlice(
                         startAngle = index * anglePerSlice,
@@ -98,7 +106,61 @@ private fun SpinWheelContent(
                         textOffsetX = moveOffsetAlongXAxis,
                     )
                 }
-                drawCircle(color = Color.White, radius = 20f)
+                // White separators between pieces
+                if (slices.size > 1) {
+                    slices.indices.forEach { index ->
+                        val angle = Math.toRadians((index * anglePerSlice).toDouble())
+                        drawLine(
+                            color = Color.White,
+                            start = center,
+                            end = center + Offset(
+                                (cos(angle) * radius).toFloat(),
+                                (sin(angle) * radius).toFloat()
+                            ),
+                            strokeWidth = separatorWidth,
+                        )
+                    }
+                }
+                // Thick ink rim with little light "studs", like a fairground wheel
+                drawCircle(
+                    color = cartoonInk,
+                    radius = radius - rimWidth / 2,
+                    style = Stroke(width = rimWidth)
+                )
+                repeat(studCount) { i ->
+                    val angle = 2 * PI * i / studCount
+                    drawCircle(
+                        color = cartoonSunLight,
+                        radius = studRadius,
+                        center = center + Offset(
+                            (cos(angle) * (radius - rimWidth / 2)).toFloat(),
+                            (sin(angle) * (radius - rimWidth / 2)).toFloat()
+                        )
+                    )
+                }
+            }
+        }
+    )
+}
+
+@Composable
+private fun WheelPointer(modifier: Modifier = Modifier) {
+    Spacer(
+        modifier = modifier.drawWithCache {
+            val hub = size.minDimension * 0.28f
+            val outline = 3.dp.toPx()
+            val arrow = Path().apply {
+                moveTo(center.x + size.width / 2, center.y)              // tip, 3 o'clock
+                lineTo(center.x + hub * 0.2f, center.y - hub * 0.85f)
+                lineTo(center.x + hub * 0.2f, center.y + hub * 0.85f)
+                close()
+            }
+            onDrawBehind {
+                drawPath(arrow, cartoonRed)
+                drawPath(arrow, cartoonInk, style = Stroke(width = outline, join = StrokeJoin.Round))
+                drawCircle(Color.White, radius = hub, center = center)
+                drawCircle(cartoonInk, radius = hub, center = center, style = Stroke(width = outline))
+                drawCircle(cartoonPink, radius = hub * 0.45f, center = center)
             }
         }
     )
@@ -132,12 +194,9 @@ fun SpinWheel(
                 }
         )
 
-        Image(
-            painter = painterResource(R.drawable.pointing),
-            contentDescription = null,
-            modifier = Modifier.size(30.dp).rotate(-90f).offset(y = 5.dp),
-            colorFilter = ColorFilter.tint(orange_300)
-        )
+        // The pointer stays still in the middle and points to 3 o'clock (0 degrees),
+        // which is where resultIndexFor() reads the winning piece.
+        WheelPointer(modifier = Modifier.size(72.dp))
     }
 
 

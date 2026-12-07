@@ -1,18 +1,16 @@
 package com.example.designsystem.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,19 +29,15 @@ fun SWButton(
     shape: androidx.compose.ui.graphics.Shape = MaterialTheme.shapes.medium,
     content: @Composable () -> Unit
 ) {
-
-    Button(
+    CartoonButton(
         onClick = onClick,
+        modifier = modifier,
         enabled = enabled,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
         shape = shape,
-        modifier = modifier
-    ) {
-        content()
-    }
+        content = content,
+    )
 }
 
 @Composable
@@ -53,18 +47,14 @@ fun SWDeniedButton(
     enabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    Button(
+    CartoonButton(
         onClick = onClick,
+        modifier = modifier,
         enabled = enabled,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        shape = MaterialTheme.shapes.medium,
-        modifier = modifier
-    ) {
-        content()
-    }
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        content = content,
+    )
 }
 
 @Composable
@@ -74,18 +64,14 @@ fun SWOutlinedButton(
     enabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    OutlinedButton(
+    CartoonButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        shape = MaterialTheme.shapes.medium,
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary
-        ),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-    ) {
-        content()
-    }
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        content = content,
+    )
 }
 
 @Composable
@@ -98,8 +84,10 @@ fun SWTextButton(
     TextButton(
         onClick = onClick,
         modifier = modifier,
-        enabled = enabled) {
-        content()
+        enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+    ) {
+        ProvideTextStyle(MaterialTheme.typography.titleSmall) { content() }
     }
 }
 
@@ -108,23 +96,21 @@ fun SWIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     enabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    IconButton(
+    CartoonIconButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        colors = IconButtonDefaults.iconButtonColors(
-            containerColor = colors.containerColor,
-            contentColor = colors.contentColor
-        ),
-        interactionSource = interactionSource,
-        content = content)
+        color = colors.containerColor,
+        contentColor = colors.contentColor,
+        content = content,
+    )
 }
 
 @Composable
