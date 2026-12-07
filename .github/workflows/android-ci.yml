@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -30,10 +30,36 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --continue 2>&1 | tee build.log
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --continue
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --continue 2>&1 | tee test.log
+
+      # Surface errors as annotations so they are visible on the PR without opening the logs.
+      - name: Report errors as annotations
+        if: failure()
+        run: |
+          for f in build.log test.log; do
+            [ -f "$f" ] || continue
+            # Kotlin compiler errors: "e: file:///home/runner/work/.../File.kt:12:5 message"
+            grep -E '^e: ' "$f" | head -50 | while IFS= read -r line; do
+              loc=$(echo "$line" | sed -E 's#^e: (file://)?[^ ]*/work/[^/]+/[^/]+/([^:]+):([0-9]+):([0-9]+) .*#\2|\3#')
+              msg=$(echo "$line" | sed -E 's#^e: [^ ]+ ##')
+              file=${loc%%|*}; ln=${loc##*|}
+              echo "::error file=$file,line=$ln::$msg"
+            done
+            # Gradle "What went wrong" blocks and failed tests
+            awk '/What went wrong:/{p=1;n=0} p{print; n++} n>6{p=0}' "$f" | head -60 | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::$line"
+            done
+            grep -E 'FAILED$|AAPT: error|error: ' "$f" | head -30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          done
 
       - name: Upload debug APK
         if: success()
