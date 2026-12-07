@@ -18,7 +18,7 @@ interface RouletteDao {
 
     @Query("SELECT * FROM RouletteEntity WHERE id = :id")
     @Transaction
-    fun getRoulette(id: Int): Flow<RouletteWithOptionEntity>
+    fun getRoulette(id: Int): Flow<RouletteWithOptionEntity?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRoulette(roulette: RouletteEntity): Long

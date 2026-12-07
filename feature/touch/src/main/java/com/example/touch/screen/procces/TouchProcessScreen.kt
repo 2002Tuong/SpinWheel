@@ -182,7 +182,7 @@ fun TouchProcessContent(
         DisposableEffect(fingerTouchState.size()) {
             val job = if (fingerTouchState.size() > 0) scope.launch {
                 delay(3000L)
-                onProcessTouch(fingerTouchState.listFingerPoint)
+                onProcessTouch(fingerTouchState.snapshot())
             } else null
 
             onDispose {

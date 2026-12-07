@@ -7,11 +7,14 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -33,6 +36,7 @@ import com.example.designsystem.theme.yellow_200
 import com.example.designsystem.theme.yellow_500
 import com.example.designsystem.theme.yellow_700
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
@@ -41,23 +45,25 @@ fun Modifier.multipleTouchHandle(
     colorSelected: () -> Color,
     onFingerUp: (Color) -> Unit,
     enable: Boolean = true,
-) = composed {
-    this.pointerInput(enable) {
-        awaitPointerEventScope {
-            while (enable) {
-                val event = awaitPointerEvent()
-                val eventChanges = event.changes.filter { it.pressed && !it.isConsumed}
-                if (eventChanges.size > fingerTouchState.size() ) {
-                    val lastItem = eventChanges.last()
-                    fingerTouchState.addNewPoint(lastItem.position, colorSelected())
-                } else if(eventChanges.size == fingerTouchState.size()) {
-                    fingerTouchState.update(eventChanges.map { it.position })
-                } else {
-                    fingerTouchState.remove(eventChanges.map { it.position })
-                    fingerTouchState.removeColor.forEach { onFingerUp(it) }
-                }
+): Modifier = if (!enable) this else this.pointerInput(fingerTouchState) {
+    // Track every finger by its PointerId. The old version matched fingers by position and
+    // by list size, so lifting a finger that was not the last one removed/moved the wrong point.
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            event.changes.forEach { change ->
+                val id = change.id.value
+                when {
+                    change.pressed && !fingerTouchState.contains(id) ->
+                        fingerTouchState.addNewPoint(id, change.position, colorSelected())
 
-                eventChanges.forEach { it.consume() }
+                    change.pressed ->
+                        fingerTouchState.move(id, change.position)
+
+                    else ->
+                        fingerTouchState.remove(id)?.let { onFingerUp(it.color) }
+                }
+                change.consume()
             }
         }
     }
@@ -82,16 +88,14 @@ fun DrawPointingPosition(
 
 fun Modifier.drawPointingPosition(
     fingerTouchState: FingerTouchState,
-) = composed {
-    drawBehind {
-        fingerTouchState.listFingerPoint.forEach { item ->
-            drawFingerPointer(
-                color = item.color,
-                center = item.position,
-                size = item.size,
-                motionBorder = item.animatable.value,
-            )
-        }
+) = this.drawBehind {
+    fingerTouchState.listFingerPoint.forEach { item ->
+        drawFingerPointer(
+            color = item.color,
+            center = item.position,
+            size = item.size,
+            motionBorder = item.animatable.value,
+        )
     }
 }
 
@@ -109,24 +113,36 @@ fun DrawScope.drawFingerPointer(
 
 }
 
-data class FingerTouchPoint(
-    val position: Offset,
+@Stable
+class FingerTouchPoint internal constructor(
+    val id: Long,
+    position: Offset,
     val color: Color,
     //Radius of inside circle
     val size: Float = 100f,
-    val animatable: Animatable<Float, AnimationVector1D>
-)
+    val animatable: Animatable<Float, AnimationVector1D>,
+    internal val animationJob: Job,
+) {
+    // Mutable state: moving a finger only invalidates drawing, the list itself is untouched.
+    var position by mutableStateOf(position)
+        internal set
+}
 
 class FingerTouchState(
     val scope: CoroutineScope
 ) {
     private val state = mutableStateListOf<FingerTouchPoint>()
-    val listFingerPoint get() =  state.toList()
-    lateinit var removeColor: List<Color>
-        private set
-    fun addNewPoint(offset: Offset, color: Color) {
+
+    /** Live, read-only view. Use [snapshot] when the list must not change afterwards. */
+    val listFingerPoint: List<FingerTouchPoint> get() = state
+
+    fun snapshot(): List<FingerTouchPoint> = state.toList()
+
+    fun contains(id: Long) = state.any { it.id == id }
+
+    fun addNewPoint(id: Long, offset: Offset, color: Color) {
         val animatable = Animatable(1f)
-        scope.launch {
+        val job = scope.launch {
             animatable.animateTo(
                 targetValue = 1.2f,
                 animationSpec = infiniteRepeatable(
@@ -137,27 +153,26 @@ class FingerTouchState(
                     repeatMode = RepeatMode.Reverse
                 ))
         }
-        val newFingerTouch =
-            FingerTouchPoint(position = offset, color = color, animatable = animatable)
-        state.add(newFingerTouch)
+        state.add(
+            FingerTouchPoint(
+                id = id,
+                position = offset,
+                color = color,
+                animatable = animatable,
+                animationJob = job
+            )
+        )
     }
 
-    fun remove(offsets: List<Offset>) {
-        val removeKey = state.filter { !offsets.contains(it.position) }
-        removeColor = removeKey.map { it.color }
-        state.removeAll(removeKey)
+    fun move(id: Long, offset: Offset) {
+        state.firstOrNull { it.id == id }?.position = offset
     }
 
-    fun update(offsets: List<Offset>) {
-        var index = -1
-        for(item in state) {
-            index++
-            if(item.position == offsets[index]) {
-                continue
-            } else {
-                state[index] = state[index].copy(position = offsets[index])
-            }
-        }
+    /** Removes the finger and stops its pulse animation (it used to run forever). */
+    fun remove(id: Long): FingerTouchPoint? {
+        val index = state.indexOfFirst { it.id == id }
+        if (index < 0) return null
+        return state.removeAt(index).also { it.animationJob.cancel() }
     }
 
     fun size() = state.size

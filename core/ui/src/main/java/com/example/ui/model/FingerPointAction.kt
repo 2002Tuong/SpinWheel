@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -67,12 +68,12 @@ class Ranking : FingerPointHandler<List<FingerTouchPoint>> {
     override fun DrawUI(
         modifier: Modifier
     ) {
+        val textMeasurer = rememberTextMeasurer()
+        val style = MaterialTheme.typography.bodyLarge
         result.forEachIndexed { index, it ->
-            val textMeasurer = rememberTextMeasurer()
-            val textLayoutResult = textMeasurer.measure(
-                (index + 1).toString(),
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            val textLayoutResult = remember(index, style) {
+                textMeasurer.measure((index + 1).toString(), style = style)
+            }
             val height = textLayoutResult.size.height
             val width = textLayoutResult.size.width
             Text((index + 1).toString(),
@@ -153,7 +154,9 @@ class ChooseNumber : FingerPointHandler<List<FingerTouchPoint>> {
     }
 
     override fun onFingerUp(color: Color) {
-        pickedColor.remove(currentColor)
+        // Was remove(currentColor): it freed the most recently picked color instead of the
+        // lifted finger's one, so the palette ran out ("Reach limit") after a few rounds.
+        pickedColor.remove(color)
     }
 }
 

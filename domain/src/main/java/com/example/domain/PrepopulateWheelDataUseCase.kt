@@ -1,7 +1,6 @@
 package com.example.domain
 
 import android.content.Context
-import android.util.Log
 import com.example.data.repository.DareRepository
 import com.example.data.repository.RouletteRepository
 import com.example.model.Dare
@@ -36,7 +35,9 @@ class PrepopulateWheelDataUseCase @Inject constructor (
         }
 
         if(rouletteData.isNotEmpty()) {
-            rouletteData.forEach { rouletteRepository.insertRoulette(it)}
+            // One transaction: if the app is killed midway nothing is half-inserted,
+            // so the next launch does not create duplicates.
+            rouletteRepository.insertRoulettes(rouletteData)
         }
 
         if(dareData.isNotEmpty()) {

@@ -4,9 +4,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOutQuad
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -31,8 +32,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,42 +59,58 @@ private fun SpinWheelContent(
 ) {
     val textMeasurer = rememberTextMeasurer()
     val textStyle = MaterialTheme.typography.bodySmall
-    val quantityPiece = roulette.options.sumOf { it.quantity }
-    val anglePerSlice = 360f / quantityPiece
-
     val backgroundColor = MaterialTheme.colorScheme.background
-    Canvas(
-        modifier = modifier
-    ) {
-        //draw background
-        drawCircle(
-            color = backgroundColor,
-            style = Stroke(width = 20f)
-        )
 
-        //Calculate index of it piece because some piece will have difference quantity
-        var index = 0
-        roulette.options.forEachIndexed { _, option ->
-            (1..option.quantity).forEach { _ ->
-                drawSpinWheelSlice(
-                    startAngle = index * anglePerSlice,
-                    sweepAngle = anglePerSlice,
-                    color = Color(option.color),
-                    textMeasurer = textMeasurer,
-                    textStyle = textStyle,
-                    content = option.option,
+    // Expand options by quantity once per roulette instead of on every draw.
+    val slices = remember(roulette.options) { roulette.toSlices() }
+
+    Spacer(
+        modifier = modifier.drawWithCache {
+            // Everything here is recomputed only when size or captured state changes,
+            // not on every frame / recomposition. Measuring text was the costliest part.
+            val anglePerSlice = 360f / slices.size.coerceAtLeast(1)
+            val fontSize = fontSliceTextSize(size)
+            val sliceTextStyle = textStyle.copy(fontSize = fontSize)
+            val textHeight = sliceTextStyle.lineHeight.toPx()
+            val sweepAngleRadian = anglePerSlice * PI / 180
+            val moveOffsetAlongXAxis =
+                (textHeight / (2.0f * tan(sweepAngleRadian / 2)) + offSetDOF(sweepAngleRadian)).toFloat()
+            val maxTextWidth = (size.width / 2 - moveOffsetAlongXAxis).toInt().coerceAtLeast(0)
+            val layouts = slices.map { slice ->
+                textMeasurer.measure(
+                    slice.text,
+                    style = sliceTextStyle,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1,
+                    constraints = Constraints.fixedWidth(maxTextWidth)
                 )
-                index +=  1
+            }
+
+            onDrawBehind {
+                drawCircle(color = backgroundColor, style = Stroke(width = 20f))
+                slices.forEachIndexed { index, slice ->
+                    drawSpinWheelSlice(
+                        startAngle = index * anglePerSlice,
+                        sweepAngle = anglePerSlice,
+                        color = slice.color,
+                        textLayout = layouts[index],
+                        textHeight = textHeight,
+                        textOffsetX = moveOffsetAlongXAxis,
+                    )
+                }
+                drawCircle(color = Color.White, radius = 20f)
             }
         }
-
-        drawCircle(
-            color = Color.White,
-            radius = 20f
-        )
-
-    }
+    )
 }
+
+private data class WheelSlice(val text: String, val color: Color)
+
+private fun Roulette.toSlices(): List<WheelSlice> =
+    options.flatMap { option -> List(option.quantity) { WheelSlice(option.option, Color(option.color)) } }
+
+/** Total number of pieces drawn on the wheel (an option with quantity 3 takes 3 pieces). */
+fun Roulette.pieceCount(): Int = options.sumOf { it.quantity }
 
 @Composable
 fun SpinWheel(
@@ -135,12 +151,17 @@ class SpinWheelState(
     private val rotationPerSecond: Float,
     private val easing: Easing,
     private val startDegree: Float,
-    private val onFinished: (Int) -> Unit,
+    onFinished: (Int) -> Unit,
     private val resultDegree: Float? = null,
 ) {
+    // Updated from composition so a recomposed screen never calls a stale callback.
+    internal var onFinished: (Int) -> Unit = onFinished
     private val rotateAnimatable = Animatable(startDegree)
     private var spinnedState by mutableStateOf(SpinState.Stopped)
     internal val rotate = derivedStateOf { rotateAnimatable.value }
+
+    val isSpinning: Boolean get() = spinnedState == SpinState.Running
+
     suspend fun spin() {
         if(spinnedState == SpinState.Running) {
             return
@@ -156,17 +177,24 @@ class SpinWheelState(
                 easing = easing)
         )
 
-        val pieDegree = 360f / pieCount
-        //Here 360f - value because rotate in Clockwise and draw piece also in Clockwise
-        val quotient = ceil(((360f - (destinationAngle % 360f)) / pieDegree)).toInt()
-        val resultIndex = quotient - 1
-        onFinished(resultIndex)
         spinnedState = SpinState.Stopped
+        onFinished(resultIndexFor(destinationAngle, pieCount))
     }
 
     private fun randomRotationDegree(): Float {
         return Random.nextInt(360).toFloat()
     }
+}
+
+/**
+ * Index of the piece under the pointer (at 0°) after the wheel rotated [rotationDegree] clockwise.
+ * Pieces are drawn clockwise starting at 0°.
+ */
+internal fun resultIndexFor(rotationDegree: Float, pieCount: Int): Int {
+    val pieDegree = 360f / pieCount
+    val normalized = ((rotationDegree % 360f) + 360f) % 360f
+    val quotient = ceil((360f - normalized) / pieDegree).toInt()
+    return (quotient - 1).coerceIn(0, pieCount - 1)
 }
 
 @Composable
@@ -189,16 +217,16 @@ fun rememberSpinWheelState(
         startDegree,
         onFinished,
         resultDegree
-    ) }
+    ) }.also { it.onFinished = onFinished }
 
 
 internal fun DrawScope.drawSpinWheelSlice(
     startAngle: Float,
     sweepAngle: Float,
     color: Color,
-    textStyle: TextStyle,
-    textMeasurer: TextMeasurer,
-    content: String
+    textLayout: TextLayoutResult,
+    textHeight: Float,
+    textOffsetX: Float,
 ) {
     drawArc(
         color = color,
@@ -207,32 +235,16 @@ internal fun DrawScope.drawSpinWheelSlice(
         useCenter = true,
     )
 
-    val newTextStyle = textStyle.copy(fontSize = fontSliceTextSize(size))
-    val textHeight = newTextStyle.lineHeight.toPx()
-
     /*Draw text along with the Slice
      * First, navigate to center of SpinWheel
      * Second, rotate the Text along with direction of Piece
      * Finally, translate the Text to make it inside the Piece
      */
-    translate(center.x , center.y ) {
-        //Coordinate also be changing with this translate
-
+    translate(center.x, center.y) {
         rotate(degrees = startAngle + sweepAngle / 2, pivot = Offset.Zero) {
-            val sweepAngleRadian = sweepAngle * PI / 180
-            val moveOffsetAlongXAxis = textHeight / (2.0f * tan(sweepAngleRadian / 2)) + offSetDOF(sweepAngleRadian)
-            val textLayout = textMeasurer.measure(
-                content,
-                style = newTextStyle,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1,
-                constraints = Constraints.fixedWidth((size.width / 2 - moveOffsetAlongXAxis).toInt())
-            )
-            translate(left = moveOffsetAlongXAxis.toFloat() ,top = -textHeight / 2.0f) {
-                drawText(textLayout,
-                        color = chooseTextColor(color))
+            translate(left = textOffsetX, top = -textHeight / 2.0f) {
+                drawText(textLayout, color = chooseTextColor(color))
             }
-
         }
     }
 }
