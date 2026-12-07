@@ -18,4 +18,8 @@
     <string name="spin">Spin</string>
     <string name="close">Close</string>
     <string name="edit">Edit</string>
+    <plurals name="option_count">
+        <item quantity="one">%d option</item>
+        <item quantity="other">%d options</item>
+    </plurals>
 </resources>

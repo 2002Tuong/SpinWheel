@@ -13,4 +13,7 @@
     <string name="music">Music</string>
     <string name="save">Save</string>
     <string name="app_store_link">https://play.google.com/store/apps/details?id=com.randomapp.spinwheel.randomselection&amp;hl=en</string>
+    <string name="home_headline">Let\'s play!</string>
+    <string name="home_subtitle">Pick a game to start the fun</string>
+    <string name="play">Play</string>
 </resources>

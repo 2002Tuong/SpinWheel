@@ -30,8 +30,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.SWButton
 import com.example.designsystem.component.SWDeniedButton
 import com.example.designsystem.component.SWIconButton
+import com.example.designsystem.component.cartoonCard
 import com.example.designsystem.theme.SpinWheelTheme
-import com.example.designsystem.theme.neutral_300
 import com.example.touch.R
 import com.example.ui.component.NavigationBackButtonWithNoEffect
 import com.example.ui.component.NavigationTopBarTitle
@@ -81,7 +81,7 @@ private fun ResultScreenContent(
                     onClick = navigateToHome,
                     modifier = modifier,
                     colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = neutral_300
+                        containerColor = MaterialTheme.colorScheme.tertiary
                     ),
                     content = {
                         Icon(
@@ -100,9 +100,11 @@ private fun ResultScreenContent(
                 bitmap = uiState.image,
                 contentDescription = null,
                 modifier = Modifier
-                    .padding(start = 20.dp, end = 20.dp, top = 20.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(color = Color.White),
+                    .padding(start = 20.dp, end = 24.dp, top = 20.dp)
+                    .cartoonCard(
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = MaterialTheme.shapes.extraLarge,
+                    ),
             )
         } else {
             Spacer(modifier = Modifier.weight(1f))

@@ -1,5 +1,11 @@
 package com.example.roulette.screen.edit
 
+import com.example.utils.chooseTextColor
+import com.example.designsystem.theme.cartoonInk
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -153,7 +159,7 @@ fun EditRouletteContent(
             )
 
         Spacer(modifier = Modifier.height(16.dp))
-        HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 1.dp)
+        HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp, color = cartoonInk.copy(alpha = 0.15f))
         Spacer(modifier = Modifier.height(16.dp))
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -185,7 +191,7 @@ fun EditRouletteContent(
                                     },
                                     enabled = enableDelete
                                 ),
-                                tint = if(enableDelete) Color.Black else Color.Gray
+                                tint = if(enableDelete) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
                             )
                         }
                     }
@@ -194,8 +200,7 @@ fun EditRouletteContent(
             item{
                 SWTextButton(onClick = openAddDialog) {
                     Text(stringResource(R.string.add_option),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary)
+                        style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -212,8 +217,7 @@ fun EditRouletteContent(
                 onClick = onPreview,
                 modifier = Modifier.weight(1f)
             ) {
-                Text(stringResource(R.string.preview),
-                    style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.preview))
             }
 
             Spacer(modifier = Modifier.weight(0.1f))
@@ -222,8 +226,7 @@ fun EditRouletteContent(
                 onClick = onSaveAndSpin,
                 modifier = Modifier.weight(1f)
             ) {
-                Text(stringResource(R.string.save_and_spin),
-                    style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.save_and_spin))
             }
         }
     }
@@ -258,21 +261,26 @@ fun EditRouletteContent(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp)
                 ) {
                     items(pickerColor) { color ->
+                        val selected = pickColor == color.toAARRGGBBLong()
                         Box(
-                            modifier = Modifier.size(20.dp)
-                                .clickableWithNoEffect(onClick = { pickColor = color.toAARRGGBBLong() },
-                            ),
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(color)
+                                .border(
+                                    width = if (selected) 3.dp else 2.dp,
+                                    color = cartoonInk,
+                                    shape = CircleShape
+                                )
+                                .clickableWithNoEffect(onClick = { pickColor = color.toAARRGGBBLong() }),
                             contentAlignment = Alignment.Center
                         ) {
-                            Canvas(modifier = Modifier.fillMaxSize()) {
-                                drawCircle(color = color)
-                            }
-                            if(pickColor == color.toAARRGGBBLong()) {
+                            if(selected) {
                                 Icon(
                                     painter = painterResource(R.drawable.icon_check),
                                     contentDescription = null,
-                                    modifier = Modifier.size(19.dp),
-                                    tint = Color.White
+                                    modifier = Modifier.size(20.dp),
+                                    tint = chooseTextColor(color)
                                 )
                             }
                         }

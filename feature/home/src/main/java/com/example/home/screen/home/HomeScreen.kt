@@ -1,7 +1,13 @@
 package com.example.home.screen.home
 
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,8 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.designsystem.component.SWIconButton
-import com.example.designsystem.theme.neutral_300
+import com.example.designsystem.theme.cartoonCardColors
 import com.example.home.R
 import com.example.home.component.HomeScreenItem
 import com.example.ui.component.NavigationTopBar
@@ -67,62 +71,70 @@ private fun HomeScreenContent(
     onEnableAudio: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .verticalScroll(state = rememberScrollState())
-            .fillMaxSize(),
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp, start = 4.dp, end = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        NavigationTopBar(
-            titleContent = {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-            },
-            actionButton = {
-                Row {
-                    ActionButton(
-                        onClick = {
-                            if(uiState.shouldPlayAudio) {
-                                onDisableAudio()
-                            } else {
-                                onEnableAudio()
+        item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
+            Column {
+                NavigationTopBar(
+                    titleContent = {
+                        Text(
+                            stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                    },
+                    actionButton = {
+                        Row {
+                            ActionButton(
+                                onClick = {
+                                    if (uiState.shouldPlayAudio) onDisableAudio() else onEnableAudio()
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(
+                                        if (uiState.shouldPlayAudio) com.example.designsystem.R.drawable.volume_up
+                                        else com.example.designsystem.R.drawable.volume_off
+                                    ),
+                                    contentDescription = "Music",
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            ActionButton(onClick = onNavigateToSetting) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_setting),
+                                    contentDescription = stringResource(R.string.setting),
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
                         }
-                    ) {
-                        if(uiState.shouldPlayAudio) {
-                            Icon(
-                                painter = painterResource(com.example.designsystem.R.drawable.volume_up),
-                                contentDescription = "",
-                                modifier = Modifier.size(32.dp))
-                        } else {
-                            Icon(
-                                painter = painterResource(com.example.designsystem.R.drawable.volume_off),
-                                contentDescription = "",
-                                modifier = Modifier.size(32.dp))
-                        }
-
                     }
-
-                    Spacer(modifier = Modifier.width(20.dp))
-
-                    ActionButton(
-                        onClick = onNavigateToSetting
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_setting),
-                            contentDescription = "",
-                            modifier = Modifier.size(32.dp))
-                    }
-                }
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+                Text(
+                    stringResource(R.string.home_headline),
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+                Text(
+                    stringResource(R.string.home_subtitle),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                )
             }
-        )
+        }
 
-        Spacer(modifier = Modifier.height(50.dp))
-
-        LIST_FEATURE.forEach {
+        itemsIndexed(LIST_FEATURE, key = { _, item -> item.gameType.name }) { index, game ->
             HomeScreenItem(
-                gameType = it,
-                navigateToGame = onNavigateToGame
+                gameType = game,
+                color = cartoonCardColors[index % cartoonCardColors.size],
+                navigateToGame = onNavigateToGame,
             )
-            Spacer(modifier = Modifier.height(30.dp))
         }
     }
 }
@@ -137,7 +149,8 @@ fun ActionButton(
         onClick = onClick,
         modifier = modifier,
         colors = IconButtonDefaults.iconButtonColors(
-            containerColor = neutral_300
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         content = content
     )

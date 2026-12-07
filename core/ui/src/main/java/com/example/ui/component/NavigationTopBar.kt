@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.designsystem.component.CartoonIconButton
 import com.example.designsystem.theme.SpinWheelTheme
 import com.example.ui.R
 
@@ -97,7 +99,7 @@ fun NavigationTopBarTitle(
       navigationButton?.invoke()
     }
 
-    ProvideTextStyle(MaterialTheme.typography.titleLarge) {
+    ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
       titleContent()
     }
 
@@ -113,11 +115,14 @@ fun NavigationBackButtonWithNoEffect(
   onClick: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  Icon(
-    painter = painterResource(R.drawable.baseline_arrow_back_ios_24),
-    contentDescription = "",
-    modifier = modifier.clickable(onClick = onClick, indication = null, interactionSource = remember { MutableInteractionSource() })
-  )
+  CartoonIconButton(onClick = onClick, modifier = modifier, size = 44.dp) {
+    Icon(
+      painter = painterResource(R.drawable.baseline_arrow_back_ios_24),
+      contentDescription = "Back",
+      // the ios arrow glyph is not optically centered
+      modifier = Modifier.padding(start = 6.dp).size(20.dp)
+    )
+  }
 }
 
 object NavigationTopBarDefaults {

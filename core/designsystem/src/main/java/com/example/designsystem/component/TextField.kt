@@ -34,6 +34,9 @@ fun SWTextFieldWithLabel(
         errorPlaceholderColor = MaterialTheme.colorScheme.error,
         errorContainerColor = MaterialTheme.colorScheme.surface,
         unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+        unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+        cursorColor = MaterialTheme.colorScheme.onSurface,
     )
 ) {
     Column(
@@ -55,7 +58,8 @@ fun SWTextFieldWithLabel(
             placeholder = placeholder,
             trailingIcon = trailingContent,
             colors = colors,
-            shape = MaterialTheme.shapes.large,
+            shape = MaterialTheme.shapes.medium,
+            textStyle = MaterialTheme.typography.bodyLarge,
         )
     }
 }

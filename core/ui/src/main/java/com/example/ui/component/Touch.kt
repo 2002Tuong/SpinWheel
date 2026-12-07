@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.example.designsystem.theme.cartoonInk
 import androidx.compose.ui.input.pointer.pointerInput
 import com.example.designsystem.theme.neutral_100
 import com.example.designsystem.theme.neutral_200
@@ -106,9 +108,11 @@ fun DrawScope.drawFingerPointer(
     motionBorder: Float,
 ) {
 
-    drawCircle(color = neutral_100, radius = size * motionBorder * 1.25f, center = center)
-    drawCircle(color = neutral_200, radius = size * motionBorder, center = center)
-    drawCircle(color = color, radius = size, center = center )
+    // Soft pulsing halo in the finger's own color, then a chunky outlined disc.
+    drawCircle(color = color.copy(alpha = 0.25f), radius = size * motionBorder * 1.25f, center = center)
+    drawCircle(color = color.copy(alpha = 0.45f), radius = size * motionBorder, center = center)
+    drawCircle(color = color, radius = size, center = center)
+    drawCircle(color = cartoonInk, radius = size, center = center, style = Stroke(width = 6f))
 
 
 }
